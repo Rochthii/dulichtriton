@@ -99,6 +99,7 @@ test('P04-019: Chatbot Citation Coverage Gate & Factual Grounding Resilience Sui
     detectFactualElements,
     extractValidCitations,
     enrichFactualCitations,
+    verifyFactualClaims,
     ALLOWED_CITATION_DOMAINS,
     KNOWN_TRI_TON_ENTITIES,
   } = citationGateMod;
@@ -328,5 +329,42 @@ test('P04-019: Chatbot Citation Coverage Gate & Factual Grounding Resilience Sui
     // 4. stream/route.ts applies checkCitationCoverage
     const streamRouteCode = fs.readFileSync(streamRoutePath, 'utf8');
     assert.ok(streamRouteCode.includes('checkCitationCoverage'), 'stream route must import and apply checkCitationCoverage');
+  });
+  // ── 10. P1-F03: Proof of Grounding Enforcement — Contradicted / Fabricated Claims FAIL GATE ────
+  await t.test('Assertion 10: P1-F03 — Fabricated ticket price (999.000đ) and 24/7 claims FAIL GATE without enrichment bypass', () => {
+    const f03Fixture = 'Hồ Tà Pạ mở cửa 24/7 và giá vé vào cổng là 999.000 đồng/người.';
+
+    // Kể cả khi allowEnrichment: true, câu trả lời bịa đặt BẮT BUỘC phải FAIL GATE
+    const res = checkCitationCoverage(f03Fixture, { allowEnrichment: true });
+    assert.equal(res.isFactual, true, 'Phải nhận diện là câu trả lời factual');
+    assert.equal(res.passed, false, 'Câu trả lời chứa claim bịa đặt BẮT BUỘC FAIL GATE');
+    assert.equal(res.code, 'UNVERIFIED_FACTUAL_CLAIM');
+    assert.equal(res.wasEnriched, false, 'Tuyệt đối KHÔNG được enrichment bypass khi có claim mâu thuẫn');
+    assert.ok(
+      res.reason?.includes('999.000') || res.reason?.includes('24/7') || res.reason?.includes('bịa đặt vô lý'),
+      'Lý do từ chối phải nêu rõ mâu thuẫn giá vé hoặc giờ giấc'
+    );
+  });
+
+  // ── 11. P1-F03: Tightened Domain Allowlist & Media Link Exclusion ───────────
+  await t.test('Assertion 11: P1-F03 — Generic google.com and Cloudinary image links are REJECTED as citation', () => {
+    // 1. Generic google.com search
+    const genericGoogleText = 'Chùa Xà Tón là ngôi chùa cổ: [Tìm kiếm trên Google](https://google.com)';
+    const res1 = checkCitationCoverage(genericGoogleText);
+    assert.equal(res1.passed, false);
+    assert.equal(res1.code, 'INVALID_CITATION_DOMAIN');
+
+    // 2. Cloudinary image link
+    const cloudinaryText = 'Tham quan Hồ Tà Pạ: [Ảnh minh họa](https://res.cloudinary.com/dhjesnejt/image/upload/v1234/tapa.jpg)';
+    const res2 = checkCitationCoverage(cloudinaryText);
+    assert.equal(res2.passed, false);
+    assert.equal(res2.code, 'INVALID_CITATION_DOMAIN');
+
+    // 3. Allowlist invariants
+    assert.equal(ALLOWED_CITATION_DOMAINS.includes('google.com'), false, 'Không được chứa generic google.com');
+    assert.equal(ALLOWED_CITATION_DOMAINS.includes('www.google.com'), false, 'Không được chứa generic www.google.com');
+    assert.equal(ALLOWED_CITATION_DOMAINS.includes('res.cloudinary.com'), false, 'Không được chứa media CDN cloudinary');
+    assert.ok(ALLOWED_CITATION_DOMAINS.includes('maps.google.com'), 'Phải chứa maps.google.com');
+    assert.ok(ALLOWED_CITATION_DOMAINS.includes('triton.angiang.gov.vn'), 'Phải chứa triton.angiang.gov.vn');
   });
 });

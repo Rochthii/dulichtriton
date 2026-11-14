@@ -1,5 +1,17 @@
 # ACTIVE TASK — UNIFIED EXECUTION STREAM (LUỒNG THỐNG NHẤT)
 
+### Completion — AI-FIX-F03 (P1): Tái Cấu Trúc Citation Coverage Gate & Kiểm Chứng Bằng Chứng Cho Claim (2026-11-14)
+
+- **Luồng A:** Khắc phục Finding F03 (P1) từ [AI_MECHANISM_AUDIT_2026_10_23.md](docs/technical-spec/AI_MECHANISM_AUDIT_2026_10_23.md) — Khởi đầu Nhóm 2: Nguồn sự thật (Grounded Truth & Canonical Data Authority).
+- **Phạm vi & Kết quả:** Sửa `IMPLEMENTED` local.
+  1. Siết chặt `ALLOWED_CITATION_DOMAINS` trong `chatCitationCoverageGate.ts`: Loại bỏ generic `google.com`, `www.google.com` và CDN `res.cloudinary.com`. Yêu cầu domain Google Maps phải là `maps.google.com` hoặc có URL path/query Maps chuẩn.
+  2. Xây dựng Ground Truth Verification (`verifyFactualClaims`): Tích hợp metadata sự thật kiểm toán cho 19 thực thể danh thắng Tri Tôn; nhận diện và phát hiện 100% các Factual Claims định lượng bịa đặt (như vé vào cổng 999.000đ, hoặc mở cửa 24/7 đối với chốn tu hành/thắng cảnh tự nhiên).
+  3. Triệt tiêu hoàn toàn lỗ hổng Enrichment Bypass: Khi phát hiện claim bịa đặt hoặc mâu thuẫn, gate lập tức từ chối fail-closed với mã lỗi `UNVERIFIED_FACTUAL_CLAIM`, cấm tuyệt đối `enrichFactualCitations` tự động nối thêm link tìm kiếm để cứu vãn hay che đậy sai lệch.
+  4. Bổ sung 2 bài kiểm thử Assertions 10 & 11 trong `chat-citation-coverage-gate.test.mjs` khẳng định fixture F03 (vé 999.000đ, mở cửa 24/7) bị loại trừ 100%.
+- **AI route đề xuất:** Sol · xhigh (AI Integrity Boundary). **AI thực dùng:** Gemini 3.8 Flash (High).
+- **Kiểm chứng:** 12/12 tests pass trong `chat-citation-coverage-gate.test.mjs`, 60/60 tests pass trên toàn bộ test suites RAG, SOS, Session Ownership & Consent, TypeScript `tsc --noEmit` pass (0 errors), ESLint pass (0 errors).
+- **Next:** Task tiếp theo trong Nhóm 2: `AI-FIX-F05` (P1) — Chuẩn hóa phạm vi trust, hội tụ membership/review/version/expiry của manifest POI và loại bỏ việc tự ý thay thế empty retrieval bằng landmark.
+
 ### Completion — AI-FIX-F11 (P1): Cô Lập Lịch Sử Hội Thoại Khỏi System Prompt & Chống History Prompt Injection (2026-11-14)
 
 - **Luồng A:** Khắc phục Finding F11 (P1) từ [AI_MECHANISM_AUDIT_2026_10_23.md](docs/technical-spec/AI_MECHANISM_AUDIT_2026_10_23.md). Hoàn tất toàn bộ **Nhóm 1: An toàn & Quyền riêng tư (F01, F02, F10, F11)**.

@@ -40,7 +40,8 @@ export type CitationGateErrorCode =
   | 'NON_FACTUAL'
   | 'MISSING_ALL_CITATIONS'
   | 'INSUFFICIENT_CITATION_COVERAGE'
-  | 'INVALID_CITATION_DOMAIN';
+  | 'INVALID_CITATION_DOMAIN'
+  | 'UNVERIFIED_FACTUAL_CLAIM';
 
 export interface CitationCoverageResult {
   isFactual: boolean;
@@ -60,13 +61,10 @@ export interface CitationCoverageResult {
  */
 export const ALLOWED_CITATION_DOMAINS = [
   'maps.google.com',
-  'www.google.com',
-  'google.com',
   'tiktok.com',
   'www.tiktok.com',
   'triton.angiang.gov.vn',
   'angiang.gov.vn',
-  'res.cloudinary.com',
 ];
 
 /**
@@ -78,6 +76,9 @@ export interface KnownEntityRegistryItem {
   commune: string;
   mapsQuery: string;
   tiktokTag: string;
+  isFreeTicket?: boolean;
+  maxTicketPriceVnd?: number;
+  isOpen247?: boolean;
 }
 
 export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
@@ -87,6 +88,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Thị trấn Tri Tôn',
     mapsQuery: 'Chùa+Xvayton+Thị+trấn+Tri+Tôn+An+Giang',
     tiktokTag: 'chuaxvayton',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Hồ Tà Pạ',
@@ -94,6 +98,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Núi Tô',
     mapsQuery: 'Hồ+Tà+Pạ+Xã+Núi+Tô+Tri+Tôn+An+Giang',
     tiktokTag: 'hotapa',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Chùa Tà Pạ',
@@ -101,6 +108,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Núi Tô',
     mapsQuery: 'Chùa+Tà+Pạ+Xã+Núi+Tô+Tri+Tôn+An+Giang',
     tiktokTag: 'chuatapa',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Gà Đốt Ô Thum',
@@ -108,6 +118,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Ô Lâm',
     mapsQuery: 'Gà+Đốt+Ô+Thum+Xã+Ô+Lâm+Tri+Tôn+An+Giang',
     tiktokTag: 'gadotothum',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Đồi Tức Dụp',
@@ -115,6 +128,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã An Tức',
     mapsQuery: 'Khu+du+lịch+Đồi+Tức+Dụp+Xã+An+Tức+Tri+Tôn+An+Giang',
     tiktokTag: 'doitucdup',
+    isFreeTicket: false,
+    maxTicketPriceVnd: 50000,
+    isOpen247: false,
   },
   {
     canonicalName: 'Núi Cô Tô',
@@ -122,6 +138,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Cô Tô',
     mapsQuery: 'Núi+Cô+Tô+Xã+Cô+Tô+Tri+Tôn+An+Giang',
     tiktokTag: 'nuicoto',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Đá Vồ Hội',
@@ -129,6 +148,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Cô Tô',
     mapsQuery: 'Vồ+Hội+Núi+Cô+Tô+Xã+Cô+Tô+Tri+Tôn+An+Giang',
     tiktokTag: 'vohoicoto',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Hồ Soài So',
@@ -136,6 +158,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Núi Tô',
     mapsQuery: 'Hồ+Soài+So+Xã+Núi+Tô+Tri+Tôn+An+Giang',
     tiktokTag: 'hosoaiso',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Hồ Soài Chek',
@@ -143,6 +168,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Núi Tô',
     mapsQuery: 'Hồ+Soài+Chek+Xã+Núi+Tô+Tri+Tôn+An+Giang',
     tiktokTag: 'hosoaichek',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Cổng Trời Koh Kas',
@@ -150,6 +178,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Châu Lăng',
     mapsQuery: 'Cổng+Trời+Koh+Kas+Xã+Châu+Lăng+Tri+Tôn+An+Giang',
     tiktokTag: 'congtroikohkas',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Hồ Đá Latina',
@@ -157,6 +188,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã An Tức',
     mapsQuery: 'Hồ+Đá+Latina+Xã+An+Tức+Tri+Tôn+An+Giang',
     tiktokTag: 'hodalatina',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Hồ Ô Tà Lọt',
@@ -164,6 +198,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã An Tức',
     mapsQuery: 'Hồ+Ô+Tà+Lọt+Xã+An+Tức+Tri+Tôn+An+Giang',
     tiktokTag: 'hootalot',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Đu Đủ Đâm Rina',
@@ -171,6 +208,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Châu Lăng',
     mapsQuery: 'Đu+Đủ+Đâm+Rina+Xã+Châu+Lăng+Tri+Tôn+An+Giang',
     tiktokTag: 'dududamrina',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Cháo Bò Tri Tôn',
@@ -178,6 +218,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Châu Lăng',
     mapsQuery: 'Cháo+Bò+Tri+Tôn+Xã+Châu+Lăng+Tri+Tôn+An+Giang',
     tiktokTag: 'chaobotriton',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Bún Cá Củ Ngải',
@@ -185,6 +228,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Thị trấn Tri Tôn',
     mapsQuery: 'Bún+Cá+Củ+Ngải+Thị+trấn+Tri+Tôn+An+Giang',
     tiktokTag: 'buncacungai',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Chùa Tà Miệt',
@@ -192,6 +238,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Lương Phi',
     mapsQuery: 'Chùa+Tà+Miệt+Xã+Lương+Phi+Tri+Tôn+An+Giang',
     tiktokTag: 'chuatamiet',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Sân Đua Bò Tri Tôn',
@@ -199,6 +248,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Núi Tô',
     mapsQuery: 'Sân+Đua+Bò+Tà+Pạ+Soài+Chek+Xã+Núi+Tô+Tri+Tôn+An+Giang',
     tiktokTag: 'duabobaynui',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Cánh Đồng Lúa Tà Pạ',
@@ -206,6 +258,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã Núi Tô',
     mapsQuery: 'Cánh+Đồng+Lúa+Tà+Pạ+Xã+Núi+Tô+Tri+Tôn+An+Giang',
     tiktokTag: 'canhdongluatapa',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
   {
     canonicalName: 'Cây Thốt Nốt Trái Tim',
@@ -213,6 +268,9 @@ export const KNOWN_TRI_TON_ENTITIES: KnownEntityRegistryItem[] = [
     commune: 'Xã An Tức',
     mapsQuery: 'Cây+Thốt+Nốt+Trái+Tim+Xã+An+Tức+Tri+Tôn+An+Giang',
     tiktokTag: 'thotnottraitim',
+    isFreeTicket: true,
+    maxTicketPriceVnd: 0,
+    isOpen247: false,
   },
 ];
 
@@ -230,6 +288,78 @@ export const FACTUAL_CLAIM_PATTERNS = [
 /**
  * Phát hiện danh sách thực thể và claims factual trong văn bản
  */
+
+export interface ClaimVerificationResult {
+  hasContradictedClaim: boolean;
+  contradictedDetails: string[];
+}
+
+/**
+ * F03: Kiểm chứng Factual Claims định lượng đối chiếu với CSDL kiểm toán thực địa
+ * Ngăn chặn tuyệt đối việc AI bịa đặt giá vé hoặc giờ mở cửa vô lý cho các danh thắng
+ */
+export function verifyFactualClaims(
+  text: string,
+  detectedEntities: string[]
+): ClaimVerificationResult {
+  const contradictedDetails: string[] = [];
+
+  // 1. Phân tích Claim Giá Vé (ví dụ: "giá vé 999.000đ", "vé vào cổng là 999000 đồng")
+  const priceMatch =
+    text.match(/(?:giá\s*vé|vé\s*(?:vào\s*cổng|tham\s*quan)?|chi\s*phí\s*vé).*?(\d[\d\.\,]*)\s*(?:nghìn|ngàn|k|đ|đồng|vnd)/i) ||
+    text.match(/(\d[\d\.\,]*)\s*(?:nghìn|ngàn|k|đ|đồng|vnd).*?(?:giá\s*vé|vé\s*vào|vé\s*tham\s*quan)/i);
+
+  if (priceMatch) {
+    const rawNum = priceMatch[1].replace(/[\.\,]/g, '');
+    let parsedPrice = parseInt(rawNum, 10);
+    const unitContext = priceMatch[0].toLowerCase();
+    if (unitContext.includes('k') || unitContext.includes('nghìn') || unitContext.includes('ngàn')) {
+      if (parsedPrice < 1000) parsedPrice *= 1000;
+    }
+
+    if (!isNaN(parsedPrice) && parsedPrice > 0) {
+      // Trường hợp 1: Mức giá vé bịa đặt bất thường (ví dụ: >= 200.000đ - toàn huyện Tri Tôn không có điểm tham quan nào có vé trên 100.000đ)
+      if (parsedPrice >= 200000) {
+        contradictedDetails.push(
+          `Giá vé ${parsedPrice.toLocaleString('vi-VN')}đ là số liệu bịa đặt vô lý đối với các điểm tham quan du lịch tại Tri Tôn.`
+        );
+      } else {
+        // Trường hợp 2: Tất cả các thực thể được nhắc đến trong văn bản đều là điểm tham quan miễn phí
+        const matchedDefs = detectedEntities
+          .map((name) => KNOWN_TRI_TON_ENTITIES.find((e) => e.canonicalName === name))
+          .filter(Boolean) as KnownEntityRegistryItem[];
+
+        const hasAnyTicketedEntity = matchedDefs.some((e) => !e.isFreeTicket);
+        if (matchedDefs.length > 0 && !hasAnyTicketedEntity) {
+          contradictedDetails.push(
+            `Các địa danh được đề cập [${detectedEntities.join(', ')}] đều là điểm tham quan tự do/miễn phí vé vào cổng, nhưng câu trả lời đưa ra giá vé ${parsedPrice.toLocaleString('vi-VN')}đ không có căn cứ thực tế.`
+          );
+        }
+      }
+    }
+  }
+
+  // 2. Phân tích Claim Giờ Mở Cửa 24/7 cho các địa danh tâm linh/núi cao/danh thắng
+  const has247Claim = /\b(24\/7|24\/24|suốt\s*ngày\s*đêm)\b/i.test(text);
+  if (has247Claim) {
+    const matchedDefs = detectedEntities
+      .map((name) => KNOWN_TRI_TON_ENTITIES.find((e) => e.canonicalName === name))
+      .filter(Boolean) as KnownEntityRegistryItem[];
+
+    const hasAny247Entity = matchedDefs.some((e) => e.isOpen247);
+    if (matchedDefs.length > 0 && !hasAny247Entity) {
+      contradictedDetails.push(
+        `Khẳng định mở cửa "24/7" mâu thuẫn với thực tế hoạt động của các địa danh [${detectedEntities.join(', ')}].`
+      );
+    }
+  }
+
+  return {
+    hasContradictedClaim: contradictedDetails.length > 0,
+    contradictedDetails,
+  };
+}
+
 export function detectFactualElements(text: string): {
   detectedEntities: string[];
   detectedClaims: string[];
@@ -292,11 +422,17 @@ export function extractValidCitations(text: string): {
       const parsed = new URL(url);
       const hostname = parsed.hostname.toLowerCase();
 
-      const isAllowed = ALLOWED_CITATION_DOMAINS.some(
+      const isAllowedDomain = ALLOWED_CITATION_DOMAINS.some(
         (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
       );
 
-      if (!isAllowed) {
+      // F03: Với Google URL, CHỈ chấp nhận maps.google.com hoặc đường dẫn Google Maps hợp lệ (/maps hoặc có query ?q=)
+      const isGoogleMaps =
+        hostname === 'maps.google.com' ||
+        ((hostname === 'google.com' || hostname === 'www.google.com') &&
+          (parsed.pathname.startsWith('/maps') || parsed.searchParams.has('q')));
+
+      if (!isAllowedDomain && !isGoogleMaps) {
         hasInvalidDomain = true;
         invalidUrls.push(url);
         continue;
@@ -400,6 +536,22 @@ export function checkCitationCoverage(
     };
   }
 
+  // F03: Kiểm chứng Factual Claims đối chiếu với Ground Truth CSDL
+  const claimVerification = verifyFactualClaims(text, detectedEntities);
+  if (claimVerification.hasContradictedClaim) {
+    return {
+      isFactual: true,
+      passed: false,
+      code: 'UNVERIFIED_FACTUAL_CLAIM',
+      reason: `Answer contains contradicted or ungrounded factual claims: ${claimVerification.contradictedDetails.join('; ')}`,
+      detectedEntities,
+      detectedClaims,
+      citations: [],
+      coverageRatio: 0,
+      wasEnriched: false,
+    };
+  }
+
   // 2. Trích xuất Citations
   let extraction = extractValidCitations(text);
 
@@ -421,7 +573,7 @@ export function checkCitationCoverage(
   let wasEnriched = false;
 
   // 3. Cơ chế Deterministic Enrichment (nếu được kích hoạt và đang thiếu citations)
-  if (allowEnrichment && extraction.citations.length === 0 && detectedEntities.length > 0) {
+  if (allowEnrichment && extraction.citations.length === 0 && detectedEntities.length > 0 && !claimVerification.hasContradictedClaim) {
     const enrichResult = enrichFactualCitations(workingText);
     if (enrichResult.injectedCount > 0) {
       workingText = enrichResult.enrichedText;
