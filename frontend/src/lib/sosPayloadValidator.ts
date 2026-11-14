@@ -262,9 +262,18 @@ export function validateSosContacts(contacts: unknown[]): SosPayloadValidationRe
 export function generateCanonicalSosMarkdown(): string {
   return `### 🚨 ĐƯỜNG DÂY NÓNG CỨU HỘ & KHẨN CẤP TRI TÔN (24/7)
 
-Du Lịch Tri Tôn AI đã kích hoạt chế độ hỗ trợ khẩn cấp. Mọi thông tin sau đây đều là dữ liệu thực tế đã xác minh thực địa 100%:
+Du Lịch Tri Tôn AI đã kích hoạt chế độ hỗ trợ khẩn cấp. Dưới đây là danh bạ các đầu số cứu hộ trực ban:
 
-### 📞 Danh Bạ Trực Ban Khẩn Cấp (Đã Xác Minh Có Nguồn):
+### 🌐 Tổng Đài Cứu Hộ Quốc Gia 24/7 (Đã Xác Minh Toàn Quốc):
+- **Cảnh Sát Phản Ứng Nhanh**: [113](tel:113)
+  *Phạm vi*: An ninh trật tự, tai nạn giao thông nghiêm trọng.
+- **Cảnh Sát PCCC & Cứu Nạn Cứu Hộ Bảy Núi**: [114](tel:114)
+  *Phạm vi*: Cứu hộ cháy rừng, sạt lở đồi núi, tai nạn hang động, đuối nước.
+  *Nguồn xác minh*: [Công an Tỉnh An Giang](https://congan.angiang.gov.vn) *(Kiểm toán: 2026-09-28)*.
+- **Cấp Cứu Y Tế Quốc Gia**: [115](tel:115)
+  *Phạm vi*: Cấp cứu y tế, điều phối xe cứu thương toàn quốc.
+
+### 📞 Đường Dây Nóng Địa Bàn Tri Tôn (Trích Xuất Cổng Thông Tin UBND Huyện — Đang Đối Chiếu G2):
 - **Công an Huyện Tri Tôn (Trực ban 24/7)**: [0296.3874.113](tel:02963874113)  
   *Phạm vi*: An ninh, trật tự, tai nạn giao thông, cứu nạn đèo núi.  
   *Nguồn xác minh*: [UBND Huyện Tri Tôn](https://triton.angiang.gov.vn) *(Kiểm toán: 2026-09-28)*.
@@ -272,10 +281,6 @@ Du Lịch Tri Tôn AI đã kích hoạt chế độ hỗ trợ khẩn cấp. M�
 - **Trung tâm Y tế Huyện Tri Tôn (Cấp Cứu 24/7)**: [0296.3874.115](tel:02963874115) hoặc [115](tel:115)  
   *Phạm vi*: Cấp cứu y tế, sơ cứu chấn thương, xe cứu thương túc trực.  
   *Nguồn xác minh*: [UBND Huyện Tri Tôn & Sở Y tế](https://triton.angiang.gov.vn) *(Kiểm toán: 2026-09-28)*.
-
-- **Cảnh Sát PCCC & Cứu Nạn Cứu Hộ Bảy Núi**: [114](tel:114)  
-  *Phạm vi*: Cứu hộ cháy rừng, sạt lở đồi núi, tai nạn hang động, đuối nước.  
-  *Nguồn xác minh*: [Công an Tỉnh An Giang](https://congan.angiang.gov.vn) *(Kiểm toán: 2026-09-28)*.
 
 - **Đường Dây Nóng HĐND & UBND Huyện Tri Tôn**: [0296.3874.114](tel:02963874114)  
   *Phạm vi*: Phản ánh an toàn du lịch, hỗ trợ hành chính khẩn.  

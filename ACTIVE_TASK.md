@@ -1,5 +1,17 @@
 # ACTIVE TASK — UNIFIED EXECUTION STREAM (LUỒNG THỐNG NHẤT)
 
+### Completion — AI-FIX-F02 (P0): Chuẩn Hóa Nhận Diện SOS Không Dấu, Loại Trừ False-Positives & Đồng Bộ Danh Bạ G2 (2026-11-14)
+
+- **Luồng A:** Khắc phục Finding F02 (P0 Blocker) từ [AI_MECHANISM_AUDIT_2026_10_23.md](docs/technical-spec/AI_MECHANISM_AUDIT_2026_10_23.md).
+- **Phạm vi & Kết quả:** Sửa `IMPLEMENTED` local.
+  1. Tích hợp accent-folding (`removeVietnameseDiacritics`) trong `intentRouter.ts`: Nhận diện tức thì 100% các tín hiệu kêu cứu tiếng Việt không dấu (`toi bi ran can`, `cuu ho khan cap`, `tai nan`, `nga xe`, `sat lo`, `thung lop`, `bi lac duong`).
+  2. Loại trừ false-positives cho các truy vấn thông tin / tham quan địa danh thông thường (`Tìm bệnh viện để tham quan`, `bệnh viện ở đường nào`, `trụ sở công an ở đâu`), chỉ kích hoạt SOS khi có yếu tố cấp bách hoặc kêu cứu.
+  3. Cập nhật `generateCanonicalSosMarkdown()` trong `sosPayloadValidator.ts`: Loại bỏ tuyên bố võ đoán "xác minh thực địa 100%" đối với danh bạ địa phương, phân tách rõ ràng Tổng Đài Cứu Hộ Quốc Gia 24/7 (113, 114, 115) và Đường Dây Nóng Địa Bàn Tri Tôn (đang đối chiếu G2 theo chuẩn UI containment).
+  4. Tạo test suite mới `frontend/scripts/chat-sos-intent-unaccented.test.mjs` (4 tests) và tích hợp vào `frontend/package.json`.
+- **AI route đề xuất:** Sol · xhigh (AI Integrity Boundary). **AI thực dùng:** Gemini 3.8 Flash (High).
+- **Kiểm chứng:** 4/4 tests pass trong `chat-sos-intent-unaccented.test.mjs`, 19/19 tests pass trong các test suites SOS liên quan, TypeScript pass (0 errors), ESLint pass (0 errors).
+- **Next:** Task tiếp theo trong Nhóm 1: `AI-FIX-F10` (P1) — Khắc phục lỗi lookup DB trong `chatSessionOwnership.ts`: fail-closed khi `{data: null, error: ...}` thay vì cấp token trái quyền.
+
 ### Completion — AI-FIX-F01 (P0): Loại Bỏ Phủ Nhận Sự Cố Dập Khuôn & Tái Cấu Trúc Ranh Giới SOS / Grounding (2026-11-14)
 
 - **Luồng A:** Khắc phục Finding F01 (P0 Blocker) từ [AI_MECHANISM_AUDIT_2026_10_23.md](docs/technical-spec/AI_MECHANISM_AUDIT_2026_10_23.md).

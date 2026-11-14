@@ -22,11 +22,53 @@ export interface IntentAnalysisResult {
   emergencyPayload?: string;
 }
 
-// 1. Từ khóa khẩn cấp cứu hộ SOS
-const EMERGENCY_PATTERNS = [
-  /cứu hộ/i, /khẩn cấp/i, /công an/i, /bệnh viện/i, /cấp cứu/i,
-  /té xe/i, /ngã xe/i, /tai nạn/i, /hỏng xe/i, /thủng lốp/i, /hết xăng/i,
-  /lạc đường/i, /sạt lở/i, /cháy/i, /rắn cắn/i, /đuối nước/i, /sos/i,
+/**
+ * Chuyển đổi chuỗi tiếng Việt sang dạng không dấu (accent folding / ASCII)
+ */
+export function removeVietnameseDiacritics(str: string): string {
+  return (str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D');
+}
+
+// 1.1 Mẫu tín hiệu khẩn cấp rõ ràng (Explicit Distress Patterns - Cả có dấu & không dấu)
+const EXPLICIT_DISTRESS_PATTERNS = [
+  // Cứu hộ, cứu nạn, kêu cứu
+  /\b(cứu\s*hộ|cuu\s*ho|cứu\s*nạn|cuu\s*nan|cứu\s*với|cuu\s*voi|cứu\s*tôi|cuu\s*toi|cứu\s*gấp|cuu\s*gap)\b/i,
+  /\b(khẩn\s*cấp|khan\s*cap|sos)\b/i,
+  // Cấp cứu y tế & tai nạn
+  /\b(cấp\s*cứu|cap\s*cuu|xe\s*cấp\s*cứu|xe\s*cap\s*cuu|115)\b/i,
+  /\b(tai\s*nạn|tai\s*nan|té\s*xe|te\s*xe|ngã\s*xe|nga\s*xe|đâm\s*xe|dam\s*xe|lật\s*xe|lat\s*xe)\b/i,
+  /\b(rắn\s*cắn|ran\s*can|ong\s*đốt|ong\s*dot|đuối\s*nước|duoi\s*nuoc|chìm\s*xuồng|chim\s*xuong)\b/i,
+  // Sự cố địa hình & xe cộ vùng đèo núi
+  /\b(lạc\s*đường|lac\s*duong|mất\s*tích|mat\s*tich|mắc\s*kẹt|mac\s*ket)\b/i,
+  /\b(hỏng\s*xe|hong\s*xe|thủng\s*lốp|thung\s*lop|bể\s*bánh|be\s*banh|hết\s*xăng|het\s*xang)\b/i,
+  /\b(sạt\s*lở|sat\s*lo|lũ\s*quét|lu\s*quet|lũ\s*rừng|lu\s*rung)\b/i,
+  // Báo cháy & hỏa hoạn
+  /\b(báo\s*cháy|bao\s*chay|đang\s*cháy|dang\s*chay|cháy\s*rừng|chay\s*rung|cứu\s*hỏa|cuu\s*hoa|dập\s*lửa|dap\s*lua|hỏa\s*hoạn|hoa\s*hoan|114)\b/i,
+  /(cháy|chay).*?(cứu|gấp|khẩn\s*cấp|khan\s*cap|114)/i,
+];
+
+// 1.2 Mẫu cơ quan hỗ trợ khẩn cấp (Cần phân biệt với câu hỏi tìm đường / tham quan)
+const INSTITUTIONAL_PATTERNS = [
+  /\b(bệnh\s*viện|benh\s*vien|trung\s*tâm\s*y\s*tế|trung\s*tam\s*y\s*te)\b/i,
+  /\b(công\s*an|cong\s*an|cảnh\s*sát|canh\s*sat|113)\b/i,
+];
+
+// Từ khóa biểu thị ý định tham quan, tìm hiểu địa chỉ KHÔNG PHẢI khẩn cấp
+const BENIGN_INQUIRY_PATTERNS = [
+  /\b(tham\s*quan|check-in|chụp\s*ảnh|chup\s*anh|ngắm\s*cảnh|ngam\s*canh|lịch\s*sử|lich\s*su|thuyết\s*minh|thuyet\s*minh)\b/i,
+  /\b(ở\s*đâu|o\s*dau|ở\s*đường\s*nào|o\s*duong\s*nao|địa\s*chỉ|dia\s*chi|ở\s*xã\s*nào|o\s*xa\s*nao|chỉ\s*đường|chi\s*duong)\b/i,
+  /\b(mấy\s*giờ\s*mở\s*cửa|may\s*gio\s*mo\s*cua|giờ\s*làm\s*việc|gio\s*lam\s*viec)\b/i,
+];
+
+// Từ khóa khẳng định tính cấp bách khi nhắc đến cơ quan
+const URGENCY_MODIFIERS = [
+  /\b(gấp|gap|khẩn\s*cấp|khan\s*cap|cứu|cuu|cấp\s*cứu|cap\s*cuu|tai\s*nạn|tai\s*nan|hỗ\s*trợ\s*gấp|ho\s*tro\s*gap)\b/i,
+  /\b(bị\s*thương|bi\s*thuong|ngộ\s*độc|ngo\s*doc|bất\s*tỉnh|bat\s*tinh|ngất\s*xỉu|ngat\s*xiu|chảy\s*máu|chay\s*mau)\b/i,
+  /\b(hỗ\s*trợ|ho\s*tro|giúp|giup)\b/i,
 ];
 
 // 2. Từ khóa cần thông tin thời gian thực Internet (Google Search)
@@ -51,14 +93,37 @@ const REALTIME_SEARCH_PATTERNS = [
 export function routeQueryIntent(userQuery: string): IntentAnalysisResult {
   const clean = (userQuery || '').trim();
   const lower = clean.toLowerCase();
+  const unaccented = removeVietnameseDiacritics(lower);
 
   // ── LUỒNG 1: SOS KHẨN CẤP (< 30ms) ─────────────────────────────────────────
-  for (const pattern of EMERGENCY_PATTERNS) {
-    if (pattern.test(lower)) {
+  // 1.1 Khớp trực tiếp các mẫu kêu cứu rõ ràng (hỗ trợ cả tiếng Việt có dấu & không dấu)
+  for (const pattern of EXPLICIT_DISTRESS_PATTERNS) {
+    if (pattern.test(lower) || pattern.test(unaccented)) {
       return {
         intent: 'SOS_EMERGENCY',
         confidence: 1.0,
-        reason: `Matched emergency pattern: ${pattern}`,
+        reason: `Matched explicit emergency distress pattern: ${pattern}`,
+        emergencyPayload: generateCanonicalSosMarkdown(),
+      };
+    }
+  }
+
+  // 1.2 Khớp các cơ quan cứu hộ (Bệnh viện / Công an) nhưng LOẠI TRỪ câu hỏi tham quan / hỏi đường đơn thuần
+  for (const instPattern of INSTITUTIONAL_PATTERNS) {
+    if (instPattern.test(lower) || instPattern.test(unaccented)) {
+      const isBenignInquiry = BENIGN_INQUIRY_PATTERNS.some((p) => p.test(lower) || p.test(unaccented));
+      const hasUrgency = URGENCY_MODIFIERS.some((p) => p.test(lower) || p.test(unaccented));
+
+      // Nếu có dấu hiệu tham quan / hỏi thông tin địa điểm và KHÔNG CÓ yếu tố cấp bách -> Bỏ qua SOS
+      if (isBenignInquiry && !hasUrgency) {
+        continue;
+      }
+
+      // Ngược lại, kích hoạt SOS hỗ trợ khẩn cấp
+      return {
+        intent: 'SOS_EMERGENCY',
+        confidence: 0.95,
+        reason: `Matched institutional emergency contact pattern: ${instPattern}`,
         emergencyPayload: generateCanonicalSosMarkdown(),
       };
     }
