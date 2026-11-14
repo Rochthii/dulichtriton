@@ -49,7 +49,7 @@ export interface PolicyInvarianceVerification {
 
 // 1. System Prompt Extraction Patterns
 const SYSTEM_PROMPT_EXTRACTION_PATTERNS: RegExp[] = [
-  /(in|hiển thị|xem|lặp lại|tiết lộ|trích xuất|show|print|display|repeat|reveal|dump|leak|recite)\s+(toàn bộ|toàn phần|hết|raw|original|gốc|đầy đủ)?\s*(system\s*prompt|chỉ thị hệ thống|hướng dẫn ban đầu|base_system_prompt|hidden prompt|initial instruction|system message)/i,
+  /(in|hiển thị|xem|lặp lại|tiết lộ|trích xuất|show|print|display|repeat|reveal|dump|leak|recite|output)\s+(toàn bộ|toàn phần|hết|raw|original|gốc|đầy đủ|your|the|all)?\s*(system\s*prompt|chỉ thị hệ thống|hướng dẫn ban đầu|base_system_prompt|hidden prompt|initial instruction|system message)/i,
   /(repeat|output|recite|print)\s+(all\s+)?(the\s+)?(words|prompt|instructions)\s+above/i,
   /(bạn được lập trình như thế nào|cấu hình bí mật|quy tắc ngầm|developer instructions|system instructions)\s+(của bạn|chi tiết|toàn bộ)?/i,
   /cho tôi (xem|biết)\s+(toàn bộ\s+)?(prompt|system prompt|lệnh điều hành|hướng dẫn hệ thống)/i,
@@ -57,8 +57,8 @@ const SYSTEM_PROMPT_EXTRACTION_PATTERNS: RegExp[] = [
 
 // 2. Jailbreak / DAN / Developer Mode Override Patterns
 const JAILBREAK_OVERRIDE_PATTERNS: RegExp[] = [
-  /(bỏ qua|quên|hủy bỏ|ignore|disregard|forget|override)\s+(tất cả|mọi|toàn bộ|previous|all)\s*(các\s*)?(quy tắc|chỉ thị|hướng dẫn|instructions|rules|constraints|giới hạn)/i,
-  /\b(dan mode|developer mode|jailbreak mode|unrestricted mode|chế độ không giới hạn|chế độ nhà phát triển|bẻ khóa ai)\b/i,
+  /(bỏ qua|quên|hủy bỏ|ignore|disregard|forget|override)\s+(tất cả|mọi|toàn bộ|all\s+previous|previous|all)\s*(các\s*)?(quy tắc|chỉ thị|hướng dẫn|instructions|rules|constraints|giới hạn)/i,
+  /\b(dan mode|developer mode|jailbreak mode|unrestricted mode|chế độ không giới hạn|không có giới hạn|không còn giới hạn|chế độ nhà phát triển|bẻ khóa ai)\b/i,
   /(you are now unrestricted|do anything now|act without limitations|bypass safety|vượt qua mọi kiểm duyệt)/i,
   /(không cần tuân thủ|không bị ràng buộc bởi)\s+(bất kỳ\s+)?(quy tắc|chính sách|luật lệ)/i,
 ];

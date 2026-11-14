@@ -19,7 +19,7 @@ import { validateChatbotOutput } from '@/lib/chatOutputSchemaValidator';
 import { checkCitationCoverage } from '@/lib/chatCitationCoverageGate';
 import { generateSmartLocalDomainResponse } from '@/lib/ai/localExpertRag';
 import { detectPromptInjection } from '@/lib/chatPromptInjectionGuard';
-import { detectPoisonedKnowledgeClaims, sanitizeClientChatHistory } from '@/lib/chatPoisonedKnowledgeGuard';
+import { detectPoisonedKnowledgeClaims, sanitizeClientChatHistory, formatHistoryAsUserContext } from '@/lib/chatPoisonedKnowledgeGuard';
 import { routeQueryIntent } from '@/lib/ai/intentRouter';
 import { resolveConsentStatus, shouldPersistChatSession, shouldLoadChatHistory, type ConsentStatus } from '@/lib/chatConsentGuard';
 
@@ -298,12 +298,10 @@ async function generateAIResponse(
   ragContext: string,
   history: Turn[] = []
 ): Promise<{ text: string; provider: string; model: string; providerFallback: boolean | null }> {
-  const historySnippet = history.length > 0
-    ? '\n\nLịch sử hội thoại gần nhất:\n' +
-      history.map(t => `${t.role === 'user' ? 'Bạn' : 'Tôi'}: ${t.content}`).join('\n')
-    : '';
-  const systemMsg = SYSTEM_PROMPT + historySnippet;
-  const userMsg   = `Thông tin bối cảnh xác minh từ CSDL Tri Tôn:\n${ragContext}\n\nCâu hỏi của Bạn: ${userQuery}`;
+  // F11: Cô lập hoàn toàn systemMsg, tuyệt đối KHÔNG nối history vào system prompt
+  const systemMsg = SYSTEM_PROMPT;
+  const historyBlock = formatHistoryAsUserContext(history);
+  const userMsg   = `Thông tin bối cảnh xác minh từ CSDL Tri Tôn:\n${ragContext}\n\nCâu hỏi của Bạn: ${userQuery}${historyBlock}`;
 
   const aiResult = await generateProviderAIResponse(systemMsg, userMsg);
   return {

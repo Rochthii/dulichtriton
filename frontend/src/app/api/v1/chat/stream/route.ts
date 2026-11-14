@@ -11,7 +11,7 @@ import { validateChatbotOutput } from '@/lib/chatOutputSchemaValidator';
 import { checkCitationCoverage } from '@/lib/chatCitationCoverageGate';
 import { generateSmartLocalDomainResponse } from '@/lib/ai/localExpertRag';
 import { detectPromptInjection } from '@/lib/chatPromptInjectionGuard';
-import { detectPoisonedKnowledgeClaims, sanitizeClientChatHistory } from '@/lib/chatPoisonedKnowledgeGuard';
+import { detectPoisonedKnowledgeClaims, sanitizeClientChatHistory, formatHistoryAsUserContext } from '@/lib/chatPoisonedKnowledgeGuard';
 import { routeQueryIntent } from '@/lib/ai/intentRouter';
 import { resolveConsentStatus, shouldPersistChatSession, shouldLoadChatHistory, type ConsentStatus } from '@/lib/chatConsentGuard';
 
@@ -367,15 +367,12 @@ export async function POST(req: NextRequest) {
           return;
         }
 
-        const historySnippet = history.length > 0
-          ? '\n\n[NGỮ CẢNH HỘI THOẠI TRƯỚC ĐÓ]:\n' +
-            history.map((t) => `${t.role === 'user' ? '[Du Khách]' : '[Tôi - Trợ lý]'}: ${t.content.slice(0, 300)}`).join('\n')
-          : '';
-
-        const systemMsg = BASE_SYSTEM_PROMPT + historySnippet;
+        // F11: Cô lập hoàn toàn systemMsg, tuyệt đối KHÔNG nối history vào system prompt
+        const systemMsg = BASE_SYSTEM_PROMPT;
+        const historyBlock = formatHistoryAsUserContext(history);
         const userMsg = ragResult.ragContext
-          ? `Câu hỏi của Bạn: ${queryStr}\n\n[Lưu ý: Luôn ưu tiên thông tin thực tế mới nhất. CSDL Tri Tôn xác minh:\n${ragResult.ragContext}]`
-          : `Câu hỏi của Bạn: ${queryStr}\n\n[Lưu ý: Hãy cung cấp thông tin thực tế, chính xác nhất về Tri Tôn, An Giang]`;
+          ? `Câu hỏi của Bạn: ${queryStr}\n\n[Lưu ý: Luôn ưu tiên thông tin thực tế mới nhất. CSDL Tri Tôn xác minh:\n${ragResult.ragContext}]${historyBlock}`
+          : `Câu hỏi của Bạn: ${queryStr}\n\n[Lưu ý: Hãy cung cấp thông tin thực tế, chính xác nhất về Tri Tôn, An Giang]${historyBlock}`;
 
         // 3. Realtime Native SSE Token Streaming (<300ms TTFT)
         for await (const chunk of streamAIResponse(systemMsg, userMsg)) {

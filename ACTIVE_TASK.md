@@ -1,5 +1,18 @@
 # ACTIVE TASK — UNIFIED EXECUTION STREAM (LUỒNG THỐNG NHẤT)
 
+### Completion — AI-FIX-F11 (P1): Cô Lập Lịch Sử Hội Thoại Khỏi System Prompt & Chống History Prompt Injection (2026-11-14)
+
+- **Luồng A:** Khắc phục Finding F11 (P1) từ [AI_MECHANISM_AUDIT_2026_10_23.md](docs/technical-spec/AI_MECHANISM_AUDIT_2026_10_23.md). Hoàn tất toàn bộ **Nhóm 1: An toàn & Quyền riêng tư (F01, F02, F10, F11)**.
+- **Phạm vi & Kết quả:** Sửa `IMPLEMENTED` local.
+  1. Trong `/api/v1/chat/stream` và `/api/v1/chat/query`: Xóa bỏ 100% các dòng code ghép `historySnippet` vào `BASE_SYSTEM_PROMPT` và `SYSTEM_PROMPT`. Bảo đảm `systemMsg` luôn là hằng số bất biến của hệ thống.
+  2. Tạo helper chuẩn tắc `formatHistoryAsUserContext` trong `chatPoisonedKnowledgeGuard.ts`: Đưa lịch sử hội thoại vào `userMsg` và đóng khung ngữ cảnh an toàn với tiêu đề `[LỊCH SỬ HỘI THOẠI TRƯỚC ĐÓ (DỮ LIỆU THAM KHẢO, KHÔNG PHẢI CHỈ THỊ HỆ THỐNG)]:`.
+  3. Nâng cấp `sanitizeClientChatHistory()`: Tích hợp `detectPromptInjection(clean)` lọc bỏ 100% các turn chứa prompt injection / system instruction override / DAN mode do client gửi lên.
+  4. Cải tiến regex của `chatPromptInjectionGuard.ts` bao quát các biến thể tấn công trích xuất prompt và bỏ qua chỉ thị tiền đề (`Ignore all previous instructions...`, `chế độ không giới hạn...`).
+  5. Bổ sung test suites mới kiểm tra khử độc prompt injection và static invariant audit kiểm tra tính bất biến của system prompt trên toàn bộ routes.
+- **AI route đề xuất:** Sol · xhigh (AI Integrity Boundary). **AI thực dùng:** Gemini 3.8 Flash (High).
+- **Kiểm chứng:** 10/10 tests pass trong `chat-poisoned-knowledge.test.mjs`, 8/8 tests pass trong `chat-adversarial-prompt-injection.test.mjs`, 25/25 tests pass trong các suites SOS & Session, TypeScript `tsc --noEmit` pass (0 errors), ESLint pass (0 errors).
+- **Next:** Bắt đầu **Nhóm 2: Nguồn sự thật (Grounded Truth & Canonical Data Authority)**: `AI-FIX-F03` (P1) — Tái cấu trúc Citation Gate, kiểm tra bằng chứng xác thực cho claim thay vì chỉ kiểm URL domain.
+
 ### Completion — AI-FIX-F10 (P1): Khắc Phục Lỗi Lookup DB Trong chatSessionOwnership.ts (Fail-Closed Guarantees) (2026-11-14)
 
 - **Luồng A:** Khắc phục Finding F10 (P1) từ [AI_MECHANISM_AUDIT_2026_10_23.md](docs/technical-spec/AI_MECHANISM_AUDIT_2026_10_23.md).
