@@ -250,4 +250,81 @@ test('P04-005: Chat Session Ownership Contract & History Access Verification', a
     assert.equal(legitimateResult.isOwner, true, 'Legitimate victim must be authorized to load history');
     assert.equal(legitimateResult.status, 200);
   });
+
+  // 8. P1-F10: Database Error Fail-Closed Invariant (Finding F10)
+  await t.test('8. P1-F10: Database Error Fail-Closed Invariant (Never issue token during DB error)', async () => {
+    const targetSessionId = '12345678-abcd-4ef0-8123-abcdefabcdef';
+
+    // 8.1. Giả lập Supabase trả về { data: null, error: PostgrestError }
+    const mockSupabaseWithError = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => ({
+              data: null,
+              error: { message: 'connection pool timeout', code: 'PGRST500' },
+            }),
+          }),
+        }),
+      }),
+    };
+
+    const dbErrorResult = await verifySessionOwnership({
+      sessionId: targetSessionId,
+      supabase: mockSupabaseWithError,
+    });
+
+    assert.equal(dbErrorResult.isOwner, false, 'DB error lookup KHÔNG ĐƯỢC coi là session mới');
+    assert.equal(dbErrorResult.status, 503, 'Phải trả về status 503 Service Unavailable');
+    assert.equal(dbErrorResult.error, 'SESSION_LOOKUP_ERROR', 'Mã lỗi phải là SESSION_LOOKUP_ERROR');
+    assert.equal(dbErrorResult.token, '', 'Tuyệt đối KHÔNG cấp token mới khi DB gặp lỗi');
+    assert.equal(dbErrorResult.isNewSession, false, 'Không được đánh dấu là new session');
+
+    // 8.2. Giả lập Supabase ném Exception trực tiếp
+    const mockSupabaseWithException = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => {
+              throw new Error('Postgres connection reset by peer');
+            },
+          }),
+        }),
+      }),
+    };
+
+    const exceptionResult = await verifySessionOwnership({
+      sessionId: targetSessionId,
+      supabase: mockSupabaseWithException,
+    });
+
+    assert.equal(exceptionResult.isOwner, false, 'DB exception KHÔNG ĐƯỢC coi là session mới');
+    assert.equal(exceptionResult.status, 503);
+    assert.equal(exceptionResult.error, 'SESSION_LOOKUP_ERROR');
+    assert.equal(exceptionResult.token, '');
+
+    // 8.3. Giả lập sessionExistsChecker ném Exception
+    const checkerExceptionResult = await verifySessionOwnership({
+      sessionId: targetSessionId,
+      sessionExistsChecker: async () => {
+        throw new Error('Redis/DB cluster unreachable');
+      },
+    });
+
+    assert.equal(checkerExceptionResult.isOwner, false, 'Checker exception KHÔNG ĐƯỢC cấp quyền');
+    assert.equal(checkerExceptionResult.status, 503);
+    assert.equal(checkerExceptionResult.error, 'SESSION_LOOKUP_ERROR');
+    assert.equal(checkerExceptionResult.token, '');
+
+    // 8.4. Phản chứng: Nếu client ĐÃ CÓ token hợp lệ, việc xác thực mật mã HMAC độc lập vẫn pass
+    const validToken = createSessionOwnershipToken(targetSessionId);
+    const validWithDbErrorResult = await verifySessionOwnership({
+      sessionId: targetSessionId,
+      req: { headers: new Headers({ [SESSION_TOKEN_HEADER]: validToken }) },
+      supabase: mockSupabaseWithError,
+    });
+    assert.equal(validWithDbErrorResult.isOwner, true, 'Client có token hợp lệ không phụ thuộc DB lookup');
+    assert.equal(validWithDbErrorResult.status, 200);
+    assert.equal(validWithDbErrorResult.isNewSession, false);
+  });
 });

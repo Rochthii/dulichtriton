@@ -172,20 +172,49 @@ export async function verifySessionOwnership(options: VerifySessionOwnershipOpti
   let sessionAlreadyExists = false;
 
   if (typeof sessionExistsChecker === 'function') {
-    sessionAlreadyExists = await sessionExistsChecker(sessionId);
+    try {
+      sessionAlreadyExists = await sessionExistsChecker(sessionId);
+    } catch {
+      return {
+        isOwner: false,
+        status: 503,
+        error: 'SESSION_LOOKUP_ERROR',
+        token: '',
+        isNewSession: false,
+      };
+    }
   } else if (supabase) {
     try {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('chat_sessions')
         .select('session_id')
         .eq('session_id', sessionId)
         .maybeSingle();
+
+      if (error) {
+        // P1-F10: PostgREST/DB lookup trả về lỗi (transient failure, network, DB outage)
+        // BẮT BUỘC FAIL-CLOSED: Tuyệt đối không coi lỗi DB là session mới để cấp token trái quyền
+        return {
+          isOwner: false,
+          status: 503,
+          error: 'SESSION_LOOKUP_ERROR',
+          token: '',
+          isNewSession: false,
+        };
+      }
+
       if (data?.session_id) {
         sessionAlreadyExists = true;
       }
     } catch {
-      // In case of DB lookup failure, fail-closed if token was provided but mismatch
-      sessionAlreadyExists = Boolean(candidateToken);
+      // In case of unhandled network/SDK exception, fail-closed!
+      return {
+        isOwner: false,
+        status: 503,
+        error: 'SESSION_LOOKUP_ERROR',
+        token: '',
+        isNewSession: false,
+      };
     }
   }
 

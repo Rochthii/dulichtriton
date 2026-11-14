@@ -1,5 +1,17 @@
 # ACTIVE TASK — UNIFIED EXECUTION STREAM (LUỒNG THỐNG NHẤT)
 
+### Completion — AI-FIX-F10 (P1): Khắc Phục Lỗi Lookup DB Trong chatSessionOwnership.ts (Fail-Closed Guarantees) (2026-11-14)
+
+- **Luồng A:** Khắc phục Finding F10 (P1) từ [AI_MECHANISM_AUDIT_2026_10_23.md](docs/technical-spec/AI_MECHANISM_AUDIT_2026_10_23.md).
+- **Phạm vi & Kết quả:** Sửa `IMPLEMENTED` local.
+  1. Trong `frontend/src/lib/chatSessionOwnership.ts`: Xử lý dứt điểm rủi ro cấp token khi DB lỗi. Kiểm tra chặt chẽ `error` từ `.maybeSingle()`: Nếu `{ data: null, error: ... }` (DB timeout/PostgrestError/network drop), hệ thống **fail-closed** từ chối với status 503 và mã `SESSION_LOOKUP_ERROR`, tuyệt đối không cấp token hay coi là session mới.
+  2. Bọc try/catch cho `sessionExistsChecker` bảo đảm fail-closed khi callback ném ngoại lệ.
+  3. Khẳng định tính độc lập mật mã: Client có token HMAC hợp lệ vẫn được xác thực thành công mà không phụ thuộc DB lookup.
+  4. Bổ sung Suite kiểm thử 8 trong `chat-session-ownership.test.mjs` bao quát 4 kịch bản lỗi DB.
+- **AI route đề xuất:** Sol · xhigh (AI Integrity Boundary). **AI thực dùng:** Gemini 3.8 Flash (High).
+- **Kiểm chứng:** 9/9 tests pass trong `chat-session-ownership.test.mjs`, 12/12 tests pass trong `chat-consent-boundary.test.mjs`, TypeScript pass (0 errors), ESLint pass (0 errors).
+- **Next:** Task tiếp theo trong Nhóm 1: `AI-FIX-F11` (P1) — Làm sạch và cô lập client history trong prompt assembly, ngăn chặn untrusted instructions lọt vào system prompt của chatbot.
+
 ### Completion — AI-FIX-F02 (P0): Chuẩn Hóa Nhận Diện SOS Không Dấu, Loại Trừ False-Positives & Đồng Bộ Danh Bạ G2 (2026-11-14)
 
 - **Luồng A:** Khắc phục Finding F02 (P0 Blocker) từ [AI_MECHANISM_AUDIT_2026_10_23.md](docs/technical-spec/AI_MECHANISM_AUDIT_2026_10_23.md).
