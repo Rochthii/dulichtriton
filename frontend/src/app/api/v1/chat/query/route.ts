@@ -20,6 +20,7 @@ import { checkCitationCoverage } from '@/lib/chatCitationCoverageGate';
 import { generateSmartLocalDomainResponse } from '@/lib/ai/localExpertRag';
 import { detectPromptInjection } from '@/lib/chatPromptInjectionGuard';
 import { detectPoisonedKnowledgeClaims, sanitizeClientChatHistory } from '@/lib/chatPoisonedKnowledgeGuard';
+import { routeQueryIntent } from '@/lib/ai/intentRouter';
 import { resolveConsentStatus, shouldPersistChatSession, shouldLoadChatHistory, type ConsentStatus } from '@/lib/chatConsentGuard';
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://127.0.0.1:8000';
@@ -365,6 +366,43 @@ export async function POST(req: NextRequest) {
     // Load and sanitize conversation history (P04-021: chống history poisoning; P05-008: tuân thủ consent)
     const rawHistory = canLoadHistory ? await loadHistory(sessionId) : [];
     const history = sanitizeClientChatHistory(rawHistory);
+
+    // P04-023 / P0-F01: Fast-Path SOS Cứu Hộ Khẩn Cấp (<30ms) - Phải chạy trước mọi Guard tri thức
+    const sosIntent = routeQueryIntent(queryStr);
+    if (sosIntent.intent === 'SOS_EMERGENCY' && sosIntent.emergencyPayload) {
+      const sosMsg = sosIntent.emergencyPayload;
+      const sosProvider = 'emergency_instant_bypass';
+      const sosModel = 'emergency-instant-rule-engine';
+      const sosLatencyMs = calculateElapsedMs(t0);
+      logChatEvent({
+        session_id: sessionId,
+        query: queryStr,
+        response_preview: sosMsg.slice(0, 300),
+        provider_used: sosProvider,
+        model_used: sosModel,
+        is_out_scope: false,
+        latency_ms: sosLatencyMs,
+      }, req.signal.aborted ? 'unset' : consentStatus);
+
+      const sosRes = NextResponse.json({
+        text_response: sosMsg,
+        provider: sosProvider,
+        model: sosModel,
+        latency_ms: sosLatencyMs,
+        ui_components: [],
+        videos: [],
+        suggestions: ['Đường dây nóng Công an Tri Tôn', 'Cấp cứu Trung tâm Y tế 115', 'Cảnh sát PCCC 114'],
+      });
+      if (ownership.token) {
+        sosRes.headers.set(SESSION_TOKEN_HEADER, ownership.token);
+        sosRes.cookies.set(SESSION_TOKEN_COOKIE, ownership.token, {
+          path: '/',
+          httpOnly: true,
+          sameSite: 'lax',
+        });
+      }
+      return sosRes;
+    }
 
     // 1. Direct Next.js Multi-LLM RAG Engine Execution
     // P04-020: Kiểm tra Prompt Injection Firewall fail-closed trước khi xử lý

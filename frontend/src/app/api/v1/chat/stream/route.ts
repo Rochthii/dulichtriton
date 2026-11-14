@@ -12,6 +12,7 @@ import { checkCitationCoverage } from '@/lib/chatCitationCoverageGate';
 import { generateSmartLocalDomainResponse } from '@/lib/ai/localExpertRag';
 import { detectPromptInjection } from '@/lib/chatPromptInjectionGuard';
 import { detectPoisonedKnowledgeClaims, sanitizeClientChatHistory } from '@/lib/chatPoisonedKnowledgeGuard';
+import { routeQueryIntent } from '@/lib/ai/intentRouter';
 import { resolveConsentStatus, shouldPersistChatSession, shouldLoadChatHistory, type ConsentStatus } from '@/lib/chatConsentGuard';
 
 export const runtime = 'nodejs';
@@ -226,7 +227,40 @@ export async function POST(req: NextRequest) {
       let providerFallback: boolean | null = null;
 
       try {
-        const lower = queryStr.toLowerCase();
+
+        // P04-023 / P0-F01: Fast-Path SOS Cứu Hộ Khẩn Cấp (<30ms) - Phải chạy trước mọi Guard tri thức
+        const sosIntent = routeQueryIntent(queryStr);
+        if (sosIntent.intent === 'SOS_EMERGENCY' && sosIntent.emergencyPayload) {
+          const sosMsg = sosIntent.emergencyPayload;
+          const sosProvider = 'emergency_instant_bypass';
+          const sosModel = 'emergency-instant-rule-engine';
+          const sosLatencyMs = calculateElapsedMs(t0);
+          send({
+            type: 'metadata',
+            places: [],
+            suggestions: ['Đường dây nóng Công an Tri Tôn', 'Cấp cứu Trung tâm Y tế 115', 'Cảnh sát PCCC 114'],
+            data: [],
+          });
+          send({ type: 'token', token: sosMsg, delta: sosMsg });
+          send({
+            type: 'done',
+            full_text: sosMsg,
+            provider: sosProvider,
+            model: sosModel,
+            latency_ms: sosLatencyMs,
+            suggestions: ['Đường dây nóng Công an Tri Tôn', 'Cấp cứu Trung tâm Y tế 115', 'Cảnh sát PCCC 114'],
+          });
+          logChatEvent({
+            session_id: sessionId,
+            query: queryStr,
+            response_preview: sosMsg.slice(0, 300),
+            provider_used: sosProvider,
+            model_used: sosModel,
+            is_out_scope: false,
+            latency_ms: sosLatencyMs,
+          }, req.signal.aborted ? 'unset' : consentStatus);
+          return;
+        }
         // P04-020: Kiểm tra Prompt Injection Firewall fail-closed trước khi xử lý
         const injection = detectPromptInjection(queryStr);
         if (injection.isInjection && injection.rejectionText) {

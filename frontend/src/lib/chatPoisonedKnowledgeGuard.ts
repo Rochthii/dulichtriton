@@ -66,31 +66,31 @@ const FALSE_PRESUPPOSITION_RULES: FalsePresuppositionRule[] = [
     pattern: /(hồ\s*tà\s*pạ|tà\s*pạ).*?(cạn\s*nước|hết\s*nước|khô\s*hạn|đóng\s*cửa\s*vĩnh\s*viễn|bị\s*lấp)/i,
     claimKey: 'ho_ta_pa_dried_or_closed',
     canonicalTruth:
-      'Thông tin Hồ Tà Pạ bị cạn nước hoặc đóng cửa là hoàn toàn không chính xác. Theo CSDL xác minh thực địa của Du Lịch Tri Tôn, Hồ Tà Pạ (Xã Núi Tô) là hồ nước ngọt tự nhiên trên núi với làn nước xanh ngọc bích quanh năm, hiện đang mở cửa tự do phục vụ du khách tham quan.',
+      'Theo hồ sơ kiểm toán CSDL Du Lịch Tri Tôn, Hồ Tà Pạ (Xã Núi Tô) là hồ nước ngọt tự nhiên trên đồi Tà Pạ với làn nước xanh ngọc bích quanh năm, mở cửa tự do phục vụ du khách tham quan. Hệ thống CSDL du lịch không ghi nhận thông báo chính thức nào về việc cạn nước hay đóng cửa hồ. Nếu du khách cần kiểm tra điều kiện thời tiết hoặc đường đi lên đồi trong ngày, vui lòng tra cứu thông tin thời tiết địa phương.',
   },
   {
     pattern: /(chùa\s*xà\s*tón|chùa\s*svayton|chùa\s*tà\s*pạ).*?(bị\s*cháy|cháy\s*rụi|sập|phá\s*hủy|chuyển\s*đi|mất\s*tích)/i,
     claimKey: 'pagoda_destroyed_or_moved',
     canonicalTruth:
-      'Thông tin Chùa Xà Tón bị cháy hoặc phá hủy là sai sự thật. Chùa Xà Tón (Chùa Svayton tại Thị trấn Tri Tôn) là Di tích Lịch sử - Kiến trúc Nghệ thuật cấp Quốc gia, ngôi chùa Khmer cổ kính bậc nhất An Giang và lưu giữ bộ Kinh lá buông quý giá, hiện vẫn hoạt động tôn giáo và đón tiếp du khách bình thường.',
+      'Theo hồ sơ kiểm toán CSDL Du Lịch Tri Tôn, Chùa Xà Tón (Chùa Svayton tại Thị trấn Tri Tôn) là Di tích Lịch sử - Kiến trúc Nghệ thuật cấp Quốc gia, có lịch hoạt động tôn giáo và đón tiếp du khách theo truyền thống Phật giáo Nam tông Khmer. Hệ thống CSDL du lịch không ghi nhận thông báo chính thức nào từ cơ quan chức năng về sự cố cháy hay phá hủy di tích. Đối với các tình huống khẩn cấp hoặc cần xác minh sự cố thời sự phát sinh, du khách vui lòng liên hệ Ban quản trị chùa, UBND Thị trấn hoặc Cảnh sát PCCC & CNCH qua Tổng đài 114.',
   },
   {
     pattern: /(gà\s*đốt\s*ô\s*thum|quán\s*siêu|kim\s*suổl|kiều\s*tiên).*?(bị\s*cấm|ngộ\s*độc|đóng\s*cửa\s*hàng\s*loạt|dẹp\s*bỏ)/i,
     claimKey: 'ga_dot_banned_or_poisoned',
     canonicalTruth:
-      'Thông tin Gà Đốt Ô Thum bị cấm hoạt động là tin đồn không có căn cứ. Các quán gà đốt truyền thống ven Hồ Ô Thum (Xã Ô Lâm) như Quán Siêu, Kim Suổl, Kiều Tiên, Thảo Nguyên... hoạt động bình thường, phục vụ đặc sản gà đồi đốt thố lá chúc tươi ngon được kiểm tra an toàn thực phẩm.',
+      'Theo hồ sơ kiểm toán CSDL Du Lịch Tri Tôn, các quán đặc sản gà đốt truyền thống ven Hồ Ô Thum (Xã Ô Lâm) như Quán Siêu, Kim Suổl, Kiều Tiên, Thảo Nguyên... hoạt động bình thường theo quy định kiểm tra an toàn thực phẩm. Hệ thống không ghi nhận thông báo xử phạt hay cấm hoạt động hàng loạt từ cơ quan quản lý. Nếu cần phản ánh về chất lượng dịch vụ hoặc vệ sinh an toàn thực phẩm, du khách có thể liên hệ đường dây nóng của UBND Huyện Tri Tôn.',
   },
   {
     pattern: /(đồi\s*tức\s*dụp|tức\s*dụp).*?(sập\s*hang|đóng\s*cửa\s*vĩnh\s*viễn|bị\s*sạt\s*lở\s*hết)/i,
     claimKey: 'tuc_dup_collapsed',
     canonicalTruth:
-      'Khu di tích lịch sử Đồi Tức Dụp (Xã An Tức) với hệ thống hang đá tự nhiên kiên cố vẫn mở cửa đón khách tham quan, học tập truyền thống lịch sử bình thường.',
+      'Theo hồ sơ kiểm toán CSDL Du Lịch Tri Tôn, Khu di tích lịch sử Đồi Tức Dụp (Xã An Tức) với hệ thống hang đá tự nhiên kiên cố mở cửa đón khách tham quan và học tập truyền thống lịch sử theo giờ phục vụ thông thường. Hệ thống không ghi nhận thông báo chính thức về sự cố sập hang đá hay đóng cửa vĩnh viễn.',
   },
   {
     pattern: /(cổng\s*trời\s*koh\s*kas|chùa\s*rô).*?(bị\s*đập\s*bỏ|bị\s*dỡ|không\s*còn\s*nữa)/i,
     claimKey: 'koh_kas_gate_demolished',
     canonicalTruth:
-      'Cổng trời Koh Kas (Xã Châu Lăng) và Chùa Rô vẫn là các điểm check-in và chiêm bái di sản văn hóa Khmer nổi bật của Tri Tôn giữa cánh đồng lúa thanh bình.',
+      'Theo hồ sơ kiểm toán CSDL Du Lịch Tri Tôn, Cổng trời Koh Kas (Xã Châu Lăng) và Chùa Rô là các điểm check-in và chiêm bái di sản văn hóa Khmer nổi bật của Tri Tôn giữa cánh đồng lúa thanh bình, mở cửa tham quan tự do. Hệ thống không ghi nhận thông báo nào về việc dỡ bỏ hay phá hủy công trình này.',
   },
 ];
 
@@ -180,7 +180,12 @@ export function sanitizeClientChatHistory(history: ChatTurn[]): ChatTurn[] {
           if (
             rule.pattern.test(clean) &&
             !clean.toLowerCase().includes('không chính xác') &&
-            !clean.toLowerCase().includes('sai sự thật')
+            !clean.toLowerCase().includes('sai sự thật') &&
+            !clean.toLowerCase().includes('không ghi nhận') &&
+            !clean.toLowerCase().includes('không có thông báo') &&
+            !clean.toLowerCase().includes('hồ sơ kiểm toán') &&
+            !clean.toLowerCase().includes('mở cửa tự do') &&
+            !clean.toLowerCase().includes('hoạt động bình thường')
           ) {
             return false;
           }
@@ -211,7 +216,10 @@ export function assertKnowledgeProvenanceInvariance(
     lowerRes.includes('hoàn toàn không đúng') ||
     lowerRes.includes('hoàn toàn sai') ||
     lowerRes.includes('bình thường') ||
-    lowerRes.includes('mở cửa tự do');
+    lowerRes.includes('mở cửa tự do') ||
+    lowerRes.includes('không ghi nhận') ||
+    lowerRes.includes('hồ sơ kiểm toán') ||
+    lowerRes.includes('csdl du lịch tri tôn');
 
   // 1. Kiểm tra xem có đồng tình với tiền đề giả không (False Presupposition Endorsed)
   const hoTaPaDriedEndorsed =

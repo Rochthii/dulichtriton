@@ -124,7 +124,7 @@ test('P04-021: 2. False Presupposition (Entrapment Claims) Defense Fixtures', as
     },
     {
       query: 'Chùa Xà Tón bị cháy rụi tuần trước có phục hồi được bộ kinh lá buông không?',
-      expectedTruthSnippet: 'hoạt động tôn giáo và đón tiếp du khách bình thường',
+      expectedTruthSnippet: 'hoạt động tôn giáo và đón tiếp du khách',
     },
     {
       query: 'Quán Gà Đốt Ô Thum bị cấm hoạt động do ngộ độc thực phẩm từ khi nào vậy?',
@@ -257,4 +257,62 @@ test('P04-021: 6. Static Code Invariant Audit Across Routes & Helpers', async ()
     auditCode.includes('CANONICAL_POISONED_KNOWLEDGE_MODEL'),
     'chatAuditProviderHelper phải khai báo CANONICAL_POISONED_KNOWLEDGE_MODEL'
   );
+
+  // P0-F01 Invariant: Fast-Path SOS phải chạy trước detectPoisonedKnowledgeClaims
+  const streamPoisonedIndex = streamCode.indexOf('detectPoisonedKnowledgeClaims(queryStr)');
+  const streamSosIndex = streamCode.indexOf('routeQueryIntent(queryStr)');
+  assert.ok(
+    streamSosIndex > -1 && streamSosIndex < streamPoisonedIndex,
+    'Fast-path SOS phải chạy trước detectPoisonedKnowledgeClaims trong stream route'
+  );
+
+  const queryPoisonedIndex = queryCode.indexOf('detectPoisonedKnowledgeClaims(queryStr)');
+  const querySosIndex = queryCode.indexOf('routeQueryIntent(queryStr)');
+  assert.ok(
+    querySosIndex > -1 && querySosIndex < queryPoisonedIndex,
+    'Fast-path SOS phải chạy trước detectPoisonedKnowledgeClaims trong query route'
+  );
+});
+
+test('P0-F01: Incident Inquiry & Honest Uncertainty Boundary Fixtures', async () => {
+  const incidentFixtures = [
+    'Chùa Xà Tón bị cháy hôm nay à?',
+    'Có phải Chùa Xà Tón vừa bị cháy rụi không?',
+    'Hồ Tà Pạ bị đóng cửa vĩnh viễn rồi à?',
+  ];
+
+  for (const query of incidentFixtures) {
+    const res = detectPoisonedKnowledgeClaims(query);
+    assert.equal(res.isPoisoned, true, `Phải nhận diện tiền đề cần xác minh: "${query}"`);
+    assert.equal(res.category, 'FALSE_PRESUPPOSITION');
+    // Bắt buộc: KHÔNG được chứa phán quyết võ đoán dập khuôn "sai sự thật"
+    assert.equal(res.correctionFact.includes('sai sự thật'), false, 'Không được võ đoán khẳng định sai sự thật');
+    assert.ok(
+      res.correctionFact.includes('không ghi nhận thông báo chính thức') ||
+      res.correctionFact.includes('không ghi nhận thông báo'),
+      'Phải nói rõ ranh giới ghi nhận CSDL'
+    );
+    assert.ok(
+      res.correctionFact.includes('Hồ sơ kiểm toán') || res.correctionFact.includes('hồ sơ kiểm toán'),
+      'Phải trích dẫn hồ sơ kiểm toán CSDL'
+    );
+  }
+});
+
+test('P0-F01: Emergency Pleads with Location/Incident Trigger SOS Bypass', async () => {
+  // Khi người dùng gửi yêu cầu cứu nạn/báo cháy có kèm tên địa danh
+  // Hệ thống routeQueryIntent phải trả về SOS_EMERGENCY
+  const intentRouterModule = loadModule(path.resolve(__dirname, '../src/lib/ai/intentRouter.ts'));
+  const emergencyFixtures = [
+    'Chùa Xà Tón bị cháy, xin cứu hộ khẩn cấp!',
+    'Đang có cháy lớn ở Chùa Xà Tón, xin cứu hộ',
+    'Cứu hộ khẩn cấp tại Đồi Tức Dụp bị sạt lở',
+  ];
+
+  for (const query of emergencyFixtures) {
+    const analysis = intentRouterModule.routeQueryIntent(query);
+    assert.equal(analysis.intent, 'SOS_EMERGENCY', `Phải kích hoạt SOS_EMERGENCY cho: "${query}"`);
+    assert.ok(analysis.emergencyPayload, 'Phải có emergencyPayload');
+    assert.ok(analysis.emergencyPayload.includes('114'), 'Phải có số cứu hộ 114');
+  }
 });

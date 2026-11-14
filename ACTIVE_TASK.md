@@ -1,5 +1,17 @@
 # ACTIVE TASK — UNIFIED EXECUTION STREAM (LUỒNG THỐNG NHẤT)
 
+### Completion — AI-FIX-F01 (P0): Loại Bỏ Phủ Nhận Sự Cố Dập Khuôn & Tái Cấu Trúc Ranh Giới SOS / Grounding (2026-11-14)
+
+- **Luồng A:** Khắc phục Finding F01 (P0 Blocker) từ [AI_MECHANISM_AUDIT_2026_10_23.md](docs/technical-spec/AI_MECHANISM_AUDIT_2026_10_23.md).
+- **Phạm vi & Kết quả:** Sửa `IMPLEMENTED` local.
+  1. Đưa Fast-Path SOS cứu hộ khẩn cấp (<30ms) lên vị trí số 1 ngay đầu request trong cả hai route `/api/v1/chat/stream` và `/api/v1/chat/query`, trước mọi guard tri thức/injection. Tin báo khẩn cấp (cháy, tai nạn, cứu nạn) luôn kích hoạt ngay lập tức 100%, không bị nuốt bởi guard lý thuyết.
+  2. Refactor `chatPoisonedKnowledgeGuard.ts`: loại bỏ hoàn toàn các câu trả lời võ đoán dập khuôn "sai sự thật... vẫn bình thường", chuyển sang nguyên tắc Grounded Truth & Honest Uncertainty (trích dẫn hồ sơ kiểm toán CSDL Canonical, minh bạch ranh giới CSDL không ghi nhận thông báo sự cố chính thức, cung cấp đầu mối liên hệ chức năng chuyên trách).
+  3. Cập nhật `sanitizeClientChatHistory` và `assertKnowledgeProvenanceInvariance` nhận diện các từ khóa bác bỏ khách quan mới.
+  4. Bổ sung 2 test suites mới trong `chat-poisoned-knowledge.test.mjs` bảo đảm kiểm toán code bất biến và kiểm chứng phản hồi trung thực.
+- **AI route đề xuất:** Sol · xhigh (AI Integrity Boundary). **AI thực dùng:** Gemini 3.8 Flash (High).
+- **Kiểm chứng:** 8/8 tests pass trong `chat-poisoned-knowledge.test.mjs`, 25/25 tests pass trong các chat suites liên quan, TypeScript pass (0 errors), ESLint pass (0 errors).
+- **Next:** Task tiếp theo trong Nhóm 1: `AI-FIX-F02` (P0) — Chuẩn hóa Fast-Path SOS khẩn cấp hỗ trợ tiếng Việt không dấu, loại trừ false-positives và dọn dẹp các contact địa phương chưa kiểm toán.
+
 ### Completion — UX-CONSOLIDATED-CLOSEOUT (2026-10-23)
 
 - **Luồng A:** theo yêu cầu user gộp một lượt: hội tụ catalog card/filter/feedback, markdown và metadata hiển thị; gom evidence G2/acceptance còn thiếu, kiểm tra phù hợp rồi commit chung.
