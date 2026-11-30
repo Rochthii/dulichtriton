@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { renderInlineMarkdown as renderInlineFormatted } from '@/components/InlineMarkdown';
+import { renderInlineMarkdown as renderInlineFormatted, healMarkdownLinkParens } from '@/components/InlineMarkdown';
 import { 
   Clock, Sparkles, Bookmark, QrCode, Printer, Check, X, Share2, 
   ChevronDown, ChevronUp, Globe, CheckCircle2, Navigation, Play, ExternalLink, MapPin, Bike, Coins, PhoneCall,
@@ -461,15 +461,12 @@ export default function FormattedChatMessage({ content, isAssistant = true, itin
   };
 
   // Pre-clean and heal broken multiline markdown links from LLM
-  let normalizedContent = (content || '')
-    .replace(/\[ID:\s*[^\]]+\]\s*/gi, '')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\)\s]+)\s*\n\s*([^\)\s]+)\)/gi, '[$1]($2$3)')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\)]*)\n\s*([^\)]*)\)/gi, '[$1]($2$3)')
-    // Heal unencoded parentheses inside link URLs (e.g., query params like (Wat Xvayton))
-    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)(?:[^()]+|\([^()]*\))*)\)/gi, (_match, label, rawUrl) => {
-      const healedUrl = rawUrl.trim().replace(/\(/g, '%28').replace(/\)/g, '%29');
-      return '[' + label + '](' + healedUrl + ')';
-    });
+  const normalizedContent = healMarkdownLinkParens(
+    (content || '')
+      .replace(/\[ID:\s*[^\]]+\]\s*/gi, '')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\)\s]+)\s*\n\s*([^\)\s]+)\)/gi, '[$1]($2$3)')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\)\r\n]*)\r?\n\s*([^\)\r\n]*)\)/gi, '[$1]($2$3)')
+  );
 
   const rawLines = normalizedContent.split('\n');
   const lines = rawLines.filter((l) => {

@@ -171,3 +171,114 @@ test('Real metadata/page source never invents an image, review count, parking or
   tree = await Page({ params }); schema = JSON.parse(find(tree, element => element.type === 'script').props.dangerouslySetInnerHTML.__html)['@graph'][0];
   assert.equal(schema.aggregateRating.ratingCount, 17); assert.equal(schema.aggregateRating.ratingValue, 4.5);
 });
+
+test('Markdown renderers handle unclosed streaming links and nested brackets in linear time without ReDoS', () => {
+  const load = loader({ './ItineraryExportModal': { __esModule: true, default: () => null }, '@/lib/pdfExporter': {} });
+  const Chat = load('components/FormattedChatMessage.tsx').default;
+  const { healMarkdownLinkParens, renderInlineMarkdown } = load('components/InlineMarkdown.tsx');
+
+  const unclosed = 'Đang tải [📍 Chỉ đường Google Maps](https://maps.google.com/?q=Chua+Xa+Ton+Wat+Xvayton+Thi+tran+Tri+Ton+An+Giang+' + 'x'.repeat(200);
+  const adversarial = '[[[[[[[[[[' + unclosed + '\nDòng sau [Hồ Tà Pạ](/places/ho-ta-pa)';
+
+  const t0 = performance.now();
+  const healed = healMarkdownLinkParens(adversarial);
+  const html = renderToStaticMarkup(React.createElement(Chat, { content: adversarial }));
+  const inlineHtml = renderToStaticMarkup(React.createElement('div', null, renderInlineMarkdown(adversarial)));
+  const elapsedMs = performance.now() - t0;
+
+  assert.ok(elapsedMs < 200, `Expected linear-time rendering, took ${elapsedMs.toFixed(1)}ms`);
+  assert.ok(healed.includes('/places/ho-ta-pa'));
+  assert.match(html, /href="\/places\/ho-ta-pa"/);
+  assert.match(inlineHtml, /href="\/places\/ho-ta-pa"/);
+});
+
+test('ChatbotWidget closes modal when clicking Xem detail link or navigating to a different pathname', () => {
+  let pathname = '/';
+  const slots = []; let cursor = 0; let effects = [];
+  const react = {
+    ...React,
+    useState(initial) {
+      const i = cursor++;
+      if (!(i in slots)) slots[i] = typeof initial === 'function' ? initial() : initial;
+      if (i === 0 && slots[0] === false) slots[0] = true;
+      return [slots[i], next => {
+        const val = typeof next === 'function' ? next(slots[i]) : next;
+        slots[i] = val;
+      }];
+    },
+    useRef(initial) { const i = cursor++; if (!(i in slots)) slots[i] = { current: initial }; return slots[i]; },
+    useCallback(fn) { cursor++; return fn; },
+    useEffect(cb, deps) {
+      const i = cursor++; const prev = slots[i];
+      if (!prev || !deps || deps.some((v, idx) => v !== prev.deps[idx])) {
+        const rec = { deps }; slots[i] = rec; effects.push(cb);
+      }
+    },
+  };
+  const noop = () => null;
+  const load = loader({
+    react,
+    'next/navigation': { usePathname: () => pathname },
+    './FormattedChatMessage': { __esModule: true, default: noop },
+    './WireDiagramItinerary': { __esModule: true, default: noop },
+    './ItineraryPresetPicker': { __esModule: true, default: noop },
+    './AppLogo': { __esModule: true, default: noop },
+    '@/components/ChatConsentControls': { ChatConsentBadge: noop, ChatConsentNotice: noop },
+    '@/hooks/useChatPrivacy': {
+      useChatPrivacy: () => ({
+        chatConsent: 'unset', consentRef: { current: 'unset' }, privacyNotice: '',
+        sessionIdRef: { current: 'anonymous' }, sessionTokenRef: { current: '' },
+        handleSetConsent() {}, updateSessionToken() {}, beginRequest() {}, createRequest() {}, retryDeletion() {},
+        hasPendingDeletion: false,
+      }),
+    },
+    '@/hooks/useDialogFocus': { useDialogFocus: () => ({ current: null }) },
+    '@/lib/sessionIdentifierContract': { generateSessionId: () => 'test-session' },
+    '@/lib/utils': { getGoogleMapsUrl: () => 'https://maps.google.com/?q=test' },
+  }, {
+    window: { addEventListener() {}, removeEventListener() {}, innerWidth: 1280, innerHeight: 800 },
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  });
+  const Widget = load('components/ChatbotWidget.tsx').default;
+  const renderWidget = () => { cursor = 0; const tree = Widget(); const pending = effects; effects = []; pending.forEach(fn => fn()); return tree; };
+
+  renderWidget();
+  const msgIdx = slots.findIndex(v => Array.isArray(v) && v[0]?.sender === 'assistant');
+  assert.ok(msgIdx !== -1);
+  slots[msgIdx] = [{
+    id: 'm1', sender: 'assistant', text: 'Gợi ý', timestamp: '08:00',
+    spots: [{ id: 'chua-xa-ton', name: 'Chùa Xà Tón', commune: 'Tri Tôn', category: 'culture', imageUrl: '', rating: 4.8 }],
+  }];
+
+  const tree = renderWidget();
+  const detailLink = find(tree, el => el.props?.href === '/places/chua-xa-ton');
+  assert.ok(detailLink, 'Expected detail link /places/chua-xa-ton inside ChatbotWidget');
+  assert.equal(typeof detailLink.props.onClick, 'function');
+  detailLink.props.onClick();
+  assert.equal(slots[0], false, 'Clicking detail link must close ChatbotWidget');
+
+  slots[0] = true;
+  pathname = '/places/chua-xa-ton';
+  renderWidget();
+  assert.equal(slots[0], false, 'Changing pathname must close ChatbotWidget');
+});
+
+test('getPlaceById and generateStaticParams resolve canonical IDs such as chua-xa-ton', async () => {
+  const load = loader({
+    './supabase': {
+      supabase: {
+        from: () => ({ select: () => ({ eq: async () => ({ data: null, error: new Error('offline') }) }) }),
+      },
+    },
+  });
+  const { getPlaceById } = load('lib/places.ts');
+  const place = await getPlaceById('chua-xa-ton');
+  assert.ok(place, 'Expected getPlaceById("chua-xa-ton") to resolve from canonical manifest');
+  assert.equal(place.canonical_id, 'chua-xa-ton');
+  assert.equal(place.verification_status, 'VERIFIED');
+  assert.equal(place.is_verified, true);
+
+  const { generateStaticParams } = load('app/places/[id]/page.tsx');
+  const staticParams = await generateStaticParams();
+  assert.ok(staticParams.some(p => p.id === 'chua-xa-ton'), 'Expected generateStaticParams to include chua-xa-ton');
+});

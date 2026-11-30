@@ -3,6 +3,7 @@ import PlaceDetailClient from '../../../components/PlaceDetailClient';
 import { getPlaceById } from '@/lib/places';
 import { notFound } from 'next/navigation';
 import localMasterPois from '@/data/triton_pois_full.json';
+import canonicalPlacesData from '@/data/places.canonical.json';
 import { SITE_URL } from '@/lib/siteConfig';
 import { presentPlaceImage, presentRating } from '@/lib/publicPlacePresentation';
 
@@ -88,6 +89,14 @@ export async function generateStaticParams() {
     if (slug && !seen.has(slug)) {
       seen.add(slug);
       params.push({ id: slug });
+    }
+  }
+
+  for (const cp of ((canonicalPlacesData as { places?: any[] })?.places || [])) {
+    const canonicalId = String(cp?.canonical_id || '').trim();
+    if (canonicalId && !seen.has(canonicalId)) {
+      seen.add(canonicalId);
+      params.push({ id: canonicalId });
     }
   }
 

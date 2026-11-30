@@ -56,6 +56,13 @@ export default function ChatbotWidget() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const prevPathnameRef = useRef(pathname);
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      setIsOpen(false);
+    }
+  }, [pathname]);
   const dialogRef = useDialogFocus(isOpen && pathname !== '/chatbot' && pathname !== '/chat' && !pathname.startsWith('/admin'), () => setIsOpen(false));
   const [input, setInput] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
@@ -796,7 +803,11 @@ export default function ChatbotWidget() {
                                 <Navigation className="w-2.5 h-2.5" />Maps
                               </a>
                               {spot.id && (
-                                <Link href={`/places/${spot.id}`} className="flex items-center gap-1 text-[10px] font-bold text-[#0E8C7F] bg-[#0E8C7F]/10 hover:bg-[#0E8C7F] hover:text-white px-2 py-0.5 rounded-full transition-colors min-h-[24px]">
+                                <Link
+                                  href={`/places/${spot.id}`}
+                                  onClick={() => setIsOpen(false)}
+                                  className="flex items-center gap-1 text-[10px] font-bold text-[#0E8C7F] bg-[#0E8C7F]/10 hover:bg-[#0E8C7F] hover:text-white px-2 py-0.5 rounded-full transition-colors min-h-[24px]"
+                                >
                                   Xem
                                 </Link>
                               )}
