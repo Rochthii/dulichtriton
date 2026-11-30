@@ -1,4 +1,4 @@
-# BẢNG ĐIỀU PHỐI REMEDIATION — HAI LUỒNG
+# BẢNG ĐIỀU PHỐI REMEDIATION — LUỒNG THỐNG NHẤT
 
 > Phiên bản: 1.0 · Ngày lập: 2026-09-23 · Trạng thái: **EXECUTION AUTHORITY**
 >
@@ -6,13 +6,13 @@
 >
 > Claim/evidence/threat/invariant authority: [technical-spec/README.md](technical-spec/README.md). Task duy nhất đang mở: [ACTIVE_TASK.md](../ACTIVE_TASK.md).
 >
-> Model/effort cho từng task: [MODEL_ROUTING.md](technical-spec/MODEL_ROUTING.md). Khi task hoàn tất, completion record bắt buộc ghi `Luồng`, `AI route đề xuất`, `AI thực dùng`, `evidence` và `next task`.
+> Model/effort cho từng task: [MODEL_ROUTING.md](technical-spec/MODEL_ROUTING.md). Khi task hoàn tất, completion record bắt buộc ghi `AI route đề xuất`, `AI thực dùng`, `evidence` và `next task`.
 
 ## 1. Cách dùng
 
 ### Chat AI detail & ReDoS bugfix — 2026-11-30
 
-`CHAT-DETAIL-FREEZE-FIX` · Luồng A (`IMPLEMENTED`, commit `504e8cb` đã push `origin/main`): sửa 3 nguyên nhân đơ màn hình và lỗi xem chi tiết từ Chat AI (`ChatbotWidget` không đóng khi đổi route làm `useDialogFocus` khóa trang `/places/[id]`; regex Markdown ReDoS khi stream link chưa đóng ngoặc; lệch `canonical_id` `chua-xa-ton` ở `getPlaceById`/`generateStaticParams`). Route đề xuất `Sol · medium`, thực dùng Gemini 4 Hydrogen (High). `52/52` targeted tests pass (3 tests mới), `tsc --noEmit` `0` errors, `eslint` 5 file sửa `0` errors (`20` pre-existing warnings); chưa có `npm run build` hay browser/Vercel runtime proof sau push. Task roadmap kế tiếp vẫn là `AI-FIX-F05` (`Sol · xhigh`).
+`CHAT-DETAIL-FREEZE-FIX` (`IMPLEMENTED`, commit `504e8cb` đã push `origin/main`): sửa 3 nguyên nhân đơ màn hình và lỗi xem chi tiết từ Chat AI (`ChatbotWidget` không đóng khi đổi route làm `useDialogFocus` khóa trang `/places/[id]`; regex Markdown ReDoS khi stream link chưa đóng ngoặc; lệch `canonical_id` `chua-xa-ton` ở `getPlaceById`/`generateStaticParams`). Route đề xuất `Sol · medium`, thực dùng Gemini 4 Hydrogen (High). `52/52` targeted tests pass (3 tests mới), `tsc --noEmit` `0` errors, `eslint` 5 file sửa `0` errors (`20` pre-existing warnings); chưa có `npm run build` hay browser/Vercel runtime proof sau push. Task roadmap kế tiếp vẫn là `AI-FIX-F05` (`Sol · xhigh`).
 
 ### Lượt hợp nhất còn lại — 2026-10-23
 
@@ -38,15 +38,8 @@
 
 `UX-AUDIT-20261020-01` · Luồng A: audit done, UI fixes implemented local; không đồng nghĩa nghiệm thu readiness. [Báo cáo/evidence](technical-spec/UI_UX_READINESS_AUDIT_2026_10_20.md) ghi lỗi build/type-check và các P1 consent/data trust còn mở. Task đề xuất tiếp theo `UX-FOLLOWUP-BUILD` (`Sol · xhigh`), sau đó consent và G2/SOS source review. Đây là follow-up mới, không cộng hoặc đổi trạng thái các ID remediation lịch sử.
 
-> ⚡ **CẬP NHẬT ĐIỀU HÀNH: GOM THÀNH 1 LUỒNG TUẦN TỰ DUY NHẤT**  
-> Để tối ưu hóa sự tập trung và loại bỏ phân mảnh context, toàn bộ các task của Luồng A và Luồng B đã được hợp nhất thành một lộ trình tuần tự duy nhất trong [`ACTIVE_TASK.md`](../ACTIVE_TASK.md).  
-> Tại mọi thời điểm, chỉ có **đúng 1 task duy nhất** active toàn dự án.
-
-Board phân loại theo hai miền nghiệp vụ:
-```text
-Luồng A — chặn request nguy hiểm và sửa runtime application
-Luồng B — khóa dữ liệu, database và chốt sự thật nghiệp vụ
-```
+> **CẬP NHẬT ĐIỀU HÀNH: 1 LUỒNG TUẦN TỰ DUY NHẤT**  
+> Toàn bộ dự án vận hành theo **một luồng tuần tự duy nhất** trong [`ACTIVE_TASK.md`](../ACTIVE_TASK.md); tại mọi thời điểm chỉ có **đúng 1 task duy nhất** active, không chia Luồng A/B. Các mục ghi `Luồng A/B` bên dưới chỉ là lịch sử lưu trữ trước đó.
 
 Không chuyển task sang `done` vì đã merge. Chỉ chuyển `done` khi proof của task có trong PR/issue. Không mở package kế tiếp nếu exit gate của package trước chưa pass.
 

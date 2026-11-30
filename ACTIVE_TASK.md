@@ -2,14 +2,14 @@
 
 ### Completion — RULE-06-EVIDENCE-GATE: Khóa Rule Bắt Buộc Cập Nhật Sổ Vết & Bằng Chứng (`always_on`) (2026-11-30)
 
-- **Luồng A:** Thiết lập gate quy trình tại `.agents/rules/06_mandatory_evidence_sync.md` (`trigger: always_on`) và `AGENTS.md` — bắt buộc cập nhật `ACTIVE_TASK.md`, `CHANGELOG.md`, Execution Board, `CURRENT_STATE_AUDIT.md` (khi đổi hành vi runtime) và chạy test trước khi kết thúc/push cho mọi thay đổi thực chất.
+- **Phạm vi:** Thiết lập gate quy trình tại `.agents/rules/06_mandatory_evidence_sync.md` (`trigger: always_on`), `AGENTS.md` và đồng bộ rule/skill về **1 luồng thống nhất duy nhất** (xóa bỏ `Luồng A/B` và `triton-stream-b-db-governance`) — bắt buộc cập nhật `ACTIVE_TASK.md`, `CHANGELOG.md`, Execution Board, `CURRENT_STATE_AUDIT.md` (khi đổi hành vi runtime) và chạy test trước khi kết thúc/push cho mọi thay đổi thực chất.
 - **AI route đề xuất:** Luna · low. **AI thực dùng:** Gemini 4 Hydrogen (High).
 - **Kiểm chứng:** `25/25` doc/guardrail tests pass.
 - **Next:** `AI-FIX-F05` (P1, `Sol · xhigh`).
 
 ### Completion — CHAT-DETAIL-FREEZE-FIX (Bugfix ngoài roadmap): Sửa Lỗi Đơ Màn Hình Chat AI & Xem Chi Tiết Địa Điểm (2026-11-30)
 
-- **Luồng A:** Bugfix runtime/UI cho phần Chat AI (không làm đổi trạng thái `AI-FIX-F05` đang chờ).
+- **Phạm vi:** Bugfix runtime/UI cho phần Chat AI (không làm đổi trạng thái `AI-FIX-F05` đang chờ).
 - **AI route đề xuất:** Sol · medium (UI/component & lookup bugfix). **AI thực dùng:** Gemini 4 Hydrogen (High).
 - **Phạm vi & Kết quả (`IMPLEMENTED`, commit `504e8cb` đã push `origin/main`):**
   1. `frontend/src/components/ChatbotWidget.tsx`: Đóng widget khi bấm `<Link href="/places/${spot.id}">Xem</Link>` và khi `pathname` đổi, nhả `useDialogFocus` (`overflow: hidden`, focus trap) khỏi trang đích.

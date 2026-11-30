@@ -17,7 +17,7 @@ Use this skill when a task can alter a persistent tourism fact, an AI answer, pr
    - attacker path or bypass: `docs/technical-spec/THREAT_MODEL.md`
    - mandatory control: `docs/technical-spec/SECURITY_INVARIANTS.md`
    - current fact/claim dispute: `docs/technical-spec/CURRENT_STATE_AUDIT.md`
-5. Select the task's model/effort from `docs/technical-spec/MODEL_ROUTING.md`; write stream A/B, recommended route and actual model in the completion record.
+5. Select the task's model/effort from `docs/technical-spec/MODEL_ROUTING.md`; write recommended route, actual model and evidence in the completion record.
 
 ## Execution rules
 

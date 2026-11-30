@@ -8,7 +8,7 @@ Tất cả những thay đổi, nâng cấp và cập nhật phiên bản của 
 
 ## 2026-11-30 — Fix Chat AI detail freeze, Markdown ReDoS & canonical place lookup (`504e8cb`)
 
-- **Phạm vi (`IMPLEMENTED`, Luồng A):**
+- **Phạm vi (`IMPLEMENTED`):**
   - `ChatbotWidget.tsx`: Đóng modal khi bấm `<Link href="/places/${spot.id}">Xem</Link>` và tự đóng khi `pathname` thay đổi, giải phóng `useDialogFocus` (`overflow: hidden` và focus trap) để không che/khóa trang chi tiết bên dưới.
   - `InlineMarkdown.tsx` & `FormattedChatMessage.tsx`: Thay regex nested quantifier `(?:[^()]+|\([^()]*\))*` bằng bộ quét ngoặc cân bằng tuyến tính $O(N)$ (`scanMarkdownLinks`, `healMarkdownLinkParens`, `renderInlineMarkdown`), triệt tiêu treo tab (ReDoS) khi stream link Markdown chưa đóng ngoặc.
   - `places.ts` & `app/places/[id]/page.tsx`: Hợp nhất tra cứu `canonical_id` từ `places.canonical.json` sau bước merge DB trong `getCachedPlacesMap()` và thêm `canonical_id` vào `generateStaticParams()` (giải quyết 404 cho `/places/chua-xa-ton` mà vẫn giữ nguyên metadata xác minh canonical).

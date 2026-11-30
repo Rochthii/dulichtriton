@@ -11,7 +11,7 @@ Use this skill when finishing or pausing a repository task. Give the user a shor
 
 Use 4–6 bullets, normally in Vietnamese:
 
-- **Task:** `<ID>` · Luồng A/B · `<done | partial | blocked>`
+- **Task:** `<ID>` · `<done | partial | blocked>`
 - **Đã làm:** one short line with the actual result.
 - **Kiểm chứng:** command or evidence and result; say `chưa chạy` when applicable.
 - **Còn vướng:** include only if a real blocker or material risk remains.
