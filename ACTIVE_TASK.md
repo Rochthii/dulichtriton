@@ -1,5 +1,12 @@
 # ACTIVE TASK — UNIFIED EXECUTION STREAM (LUỒNG THỐNG NHẤT)
 
+### Completion — RULE-06-EVIDENCE-GATE: Khóa Rule Bắt Buộc Cập Nhật Sổ Vết & Bằng Chứng (`always_on`) (2026-11-30)
+
+- **Luồng A:** Thiết lập gate quy trình tại `.agents/rules/06_mandatory_evidence_sync.md` (`trigger: always_on`) và `AGENTS.md` — bắt buộc cập nhật `ACTIVE_TASK.md`, `CHANGELOG.md`, Execution Board, `CURRENT_STATE_AUDIT.md` (khi đổi hành vi runtime) và chạy test trước khi kết thúc/push cho mọi thay đổi thực chất.
+- **AI route đề xuất:** Luna · low. **AI thực dùng:** Gemini 4 Hydrogen (High).
+- **Kiểm chứng:** `25/25` doc/guardrail tests pass.
+- **Next:** `AI-FIX-F05` (P1, `Sol · xhigh`).
+
 ### Completion — CHAT-DETAIL-FREEZE-FIX (Bugfix ngoài roadmap): Sửa Lỗi Đơ Màn Hình Chat AI & Xem Chi Tiết Địa Điểm (2026-11-30)
 
 - **Luồng A:** Bugfix runtime/UI cho phần Chat AI (không làm đổi trạng thái `AI-FIX-F05` đang chờ).

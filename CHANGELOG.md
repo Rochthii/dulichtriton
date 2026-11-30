@@ -2,6 +2,10 @@
 
 Tất cả những thay đổi, nâng cấp và cập nhật phiên bản của hệ thống **Du Lịch Tri Tôn** sẽ được ghi vết chi tiết tại tài liệu này.
 
+## 2026-11-30 — Mandatory Always-On Evidence & Doc Sync Rule (`RULE 06`)
+
+- Tạo [06_mandatory_evidence_sync.md](.agents/rules/06_mandatory_evidence_sync.md) (`trigger: always_on`) và cập nhật [AGENTS.md](AGENTS.md) để bắt buộc cập nhật đồng bộ `ACTIVE_TASK.md`, `CHANGELOG.md`, `docs/13_TWO_STREAM_EXECUTION_BOARD.md` và `docs/technical-spec/CURRENT_STATE_AUDIT.md` cùng test kiểm chứng trước khi hoàn tất hoặc `git push` cho mọi thay đổi thực chất (kể cả bugfix ngoài roadmap).
+
 ## 2026-11-30 — Fix Chat AI detail freeze, Markdown ReDoS & canonical place lookup (`504e8cb`)
 
 - **Phạm vi (`IMPLEMENTED`, Luồng A):**

@@ -11,7 +11,7 @@ Hệ thống Trợ lý Du Lịch Tri Tôn AI bản địa.
 - Phân biệt tuyệt đối `DESIGNED`, `PLANNED`, `IMPLEMENTED`, `VERIFIED`, `DISPUTED` và `RETIRED`. Code tồn tại hoặc build pass không đủ để dùng nhãn `VERIFIED`.
 - Mọi thay đổi rủi ro cao phải nêu business effect và negative test: không chỉ “API trả 403”, mà phải chứng minh không có persistent mutation ở bảng, storage, cache, audit log hoặc external side effect liên quan.
 - Ưu tiên enforcement point hội tụ (server-side guard, RLS, shared fetch validator, canonical ingest gate) thay vì blacklist UI/endpoint. Threat model phải xét bypass qua nhiều request hoặc nhiều boundary.
-- Sau một task có thay đổi thực chất, cập nhật evidence phù hợp: task board, evaluation matrix, changelog và tài liệu kiến trúc/claim chịu tác động. Không cập nhật claim khi chưa có bằng chứng.
+- Sau một task có thay đổi thực chất (kể cả bugfix ngoài roadmap hoặc sửa UI/Chat), **bắt buộc** cập nhật đồng bộ trước khi báo xong hoặc `git push`: [ACTIVE_TASK.md](ACTIVE_TASK.md), [CHANGELOG.md](CHANGELOG.md), [Execution Board](docs/13_TWO_STREAM_EXECUTION_BOARD.md) và [Current State Audit](docs/technical-spec/CURRENT_STATE_AUDIT.md) (khi đổi hành vi runtime), kèm evaluation matrix/tài liệu kiến trúc chịu tác động. Không cập nhật claim khi chưa có bằng chứng.
 - Mỗi task phải ghi luồng `A` hoặc `B`, AI route đề xuất, AI thực dùng và evidence tại completion record. Chọn theo [Model Routing](docs/technical-spec/MODEL_ROUTING.md), không dùng model mạnh nhất theo mặc định.
 - Luồng session do người dùng chọn trong mục `Session focus` của [ACTIVE_TASK.md](ACTIVE_TASK.md) là chỉ thị hiện hành; task khẩn hoặc completion history của luồng kia không tự chuyển hướng session.
 - Khi bàn giao sau mỗi task, dùng format gọn trong [Task Completion Handoff](.agents/skills/task-completion-handoff/SKILL.md): đã làm, kiểm chứng, blocker nếu có, task tiếp theo và AI route; không thêm câu hỏi xã giao.
@@ -22,6 +22,7 @@ Hệ thống Trợ lý Du Lịch Tri Tôn AI bản địa.
 - [RULE 03: Bảo Mật Môi Trường & 0% Hardcode](file:///C:/Users/Admin/.gemini/antigravity/worktrees/dulichtriton/refresh_app_context/.agents/rules/03_security_env_credentials.md)
 - [RULE 04: Phản Biện 360 Độ & Chủ Động Hỏi Lại](file:///C:/Users/Admin/.gemini/antigravity/worktrees/dulichtriton/refresh_app_context/.agents/rules/04_critique_360_proactive_inquiry.md)
 - [RULE 05: Chuẩn Xác Văn Hóa & Ẩm Thực](file:///C:/Users/Admin/.gemini/antigravity/worktrees/dulichtriton/refresh_app_context/.agents/rules/05_culinary_cultural_accuracy.md)
+- [RULE 06: Bắt Buộc Cập Nhật Sổ Vết & Bằng Chứng](.agents/rules/06_mandatory_evidence_sync.md)
 
 ## 🛠️ Kiến Trúc & Tài Liệu Kỹ Thuật (Architecture & Tech Stack):
 - **Tech Stack**: Next.js 16 (React 19) | Supabase PostgreSQL + PostGIS + pgvector | Groq + Gemini + OpenRouter
