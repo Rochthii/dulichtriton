@@ -2,6 +2,15 @@
 
 Tất cả những thay đổi, nâng cấp và cập nhật phiên bản của hệ thống **Du Lịch Tri Tôn** sẽ được ghi vết chi tiết tại tài liệu này.
 
+## 2026-11-30 — Fix Chat AI detail freeze, Markdown ReDoS & canonical place lookup (`504e8cb`)
+
+- **Phạm vi (`IMPLEMENTED`, Luồng A):**
+  - `ChatbotWidget.tsx`: Đóng modal khi bấm `<Link href="/places/${spot.id}">Xem</Link>` và tự đóng khi `pathname` thay đổi, giải phóng `useDialogFocus` (`overflow: hidden` và focus trap) để không che/khóa trang chi tiết bên dưới.
+  - `InlineMarkdown.tsx` & `FormattedChatMessage.tsx`: Thay regex nested quantifier `(?:[^()]+|\([^()]*\))*` bằng bộ quét ngoặc cân bằng tuyến tính $O(N)$ (`scanMarkdownLinks`, `healMarkdownLinkParens`, `renderInlineMarkdown`), triệt tiêu treo tab (ReDoS) khi stream link Markdown chưa đóng ngoặc.
+  - `places.ts` & `app/places/[id]/page.tsx`: Hợp nhất tra cứu `canonical_id` từ `places.canonical.json` sau bước merge DB trong `getCachedPlacesMap()` và thêm `canonical_id` vào `generateStaticParams()` (giải quyết 404 cho `/places/chua-xa-ton` mà vẫn giữ nguyên metadata xác minh canonical).
+  - Rút gọn theo Ponytail: gộp hai vòng lặp quét link trong `InlineMarkdown.tsx` thành một helper dùng chung.
+- **Kiểm chứng:** `52/52` tests pass trên 5 suites (`ui-closeout.test.mjs` có 3 regression tests mới, `chat-citation-coverage-gate.test.mjs`, `mobile-accessibility-smoke-test.test.mjs`, `public-data-trust.test.mjs`, `chat-consent-boundary.test.mjs`); `npx tsc --noEmit` pass (`0` errors); `npx eslint` trên 5 file source sửa pass (`0` errors, `20` pre-existing warnings). Đã commit `504e8cb` và push `main`. Chưa kiểm `next build` đầy đủ hoặc trình duyệt/Vercel runtime sau push.
+
 ## 2026-10-23 — Consolidated catalog/markdown/metadata UX (local)
 
 - Theo yêu cầu gộp một lượt, dùng `CatalogUI` chung cho card/filter/loading/empty/error, vùng chạm/focus; lưu điểm trên food/stay/culture, list mobile một cột, retry HTTP/shape errors và reset. Bỏ hai chip chưa lọc thật, nested main và icon emoji trong food filter.

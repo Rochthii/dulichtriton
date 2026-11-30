@@ -10,6 +10,10 @@
 
 ## 1. Cách dùng
 
+### Chat AI detail & ReDoS bugfix — 2026-11-30
+
+`CHAT-DETAIL-FREEZE-FIX` · Luồng A (`IMPLEMENTED`, commit `504e8cb` đã push `origin/main`): sửa 3 nguyên nhân đơ màn hình và lỗi xem chi tiết từ Chat AI (`ChatbotWidget` không đóng khi đổi route làm `useDialogFocus` khóa trang `/places/[id]`; regex Markdown ReDoS khi stream link chưa đóng ngoặc; lệch `canonical_id` `chua-xa-ton` ở `getPlaceById`/`generateStaticParams`). Route đề xuất `Sol · medium`, thực dùng Gemini 4 Hydrogen (High). `52/52` targeted tests pass (3 tests mới), `tsc --noEmit` `0` errors, `eslint` 5 file sửa `0` errors (`20` pre-existing warnings); chưa có `npm run build` hay browser/Vercel runtime proof sau push. Task roadmap kế tiếp vẫn là `AI-FIX-F05` (`Sol · xhigh`).
+
 ### Lượt hợp nhất còn lại — 2026-10-23
 
 `UX-CONSOLIDATED-CLOSEOUT` · Luồng A: code/UI phạm vi catalog/markdown/metadata done, implemented local; không tách thêm task code. 46 tests (11 mới), TypeScript/build 181/181 pass; lint 11 files 0 errors/44 warnings. Readiness còn chờ G2/source approval và browser acceptance do URL policy; [một hồ sơ evidence/acceptance](technical-spec/UI_UX_CONSOLIDATED_CLOSEOUT_2026_10_23.md). Sol medium/xhigh đề xuất theo boundary; Codex GPT-6 (effort không công bố), Antigravity Gemini 3.8 Flash High đúng checkout `agy-af0d8c26` / CRT-31 Done. User yêu cầu commit chung, chưa push/deploy. Các mục “next component” bên dưới là lịch sử, được phần code của lượt này thay thế; các gate owner vẫn mở.

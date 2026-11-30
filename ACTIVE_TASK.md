@@ -1,5 +1,17 @@
 # ACTIVE TASK — UNIFIED EXECUTION STREAM (LUỒNG THỐNG NHẤT)
 
+### Completion — CHAT-DETAIL-FREEZE-FIX (Bugfix ngoài roadmap): Sửa Lỗi Đơ Màn Hình Chat AI & Xem Chi Tiết Địa Điểm (2026-11-30)
+
+- **Luồng A:** Bugfix runtime/UI cho phần Chat AI (không làm đổi trạng thái `AI-FIX-F05` đang chờ).
+- **AI route đề xuất:** Sol · medium (UI/component & lookup bugfix). **AI thực dùng:** Gemini 4 Hydrogen (High).
+- **Phạm vi & Kết quả (`IMPLEMENTED`, commit `504e8cb` đã push `origin/main`):**
+  1. `frontend/src/components/ChatbotWidget.tsx`: Đóng widget khi bấm `<Link href="/places/${spot.id}">Xem</Link>` và khi `pathname` đổi, nhả `useDialogFocus` (`overflow: hidden`, focus trap) khỏi trang đích.
+  2. `frontend/src/components/InlineMarkdown.tsx` & `FormattedChatMessage.tsx`: Thay regex nested quantifier gây ReDoS khi stream link chưa đóng ngoặc bằng bộ quét cân bằng tuyến tính $O(N)$ dùng chung (`scanMarkdownLinks`, `healMarkdownLinkParens`).
+  3. `frontend/src/lib/places.ts` & `frontend/src/app/places/[id]/page.tsx`: Đăng ký `canonical_id` từ `places.canonical.json` vào `getCachedPlacesMap()` (sau bước merge DB) và `generateStaticParams()` để `/places/chua-xa-ton` không bị 404.
+  4. `frontend/scripts/ui-closeout.test.mjs`: Bổ sung 3 regression tests (streaming ReDoS tuyến tính, đóng widget khi bấm `Xem`/đổi route, resolve `chua-xa-ton`).
+- **Kiểm chứng:** `52/52` tests pass trên 5 suites (`ui-closeout`, `chat-citation-coverage-gate`, `mobile-accessibility-smoke-test`, `public-data-trust`, `chat-consent-boundary`), `npx tsc --noEmit` (`0` errors), `npx eslint` trên 5 file sửa (`0` errors, `20` pre-existing warnings). Chưa chạy `npm run build` hoặc test trình duyệt/Vercel sau push.
+- **Next:** Giữ nguyên task tiếp theo của Nhóm 2 trong roadmap AI: `AI-FIX-F05` (P1, `Sol · xhigh`).
+
 ### Completion — AI-FIX-F03 (P1): Tái Cấu Trúc Citation Coverage Gate & Kiểm Chứng Bằng Chứng Cho Claim (2026-11-14)
 
 - **Luồng A:** Khắc phục Finding F03 (P1) từ [AI_MECHANISM_AUDIT_2026_10_23.md](docs/technical-spec/AI_MECHANISM_AUDIT_2026_10_23.md) — Khởi đầu Nhóm 2: Nguồn sự thật (Grounded Truth & Canonical Data Authority).

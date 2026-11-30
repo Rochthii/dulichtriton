@@ -2,6 +2,10 @@
 
 > Scope: checkout hiện tại; riêng mục “Supabase live preflight” dưới đây là quan sát read-only từ project được xác định ngày 2026-09-24. Mọi dòng `OBSERVED` cần tái kiểm khi code/runtime đổi.
 
+## Quan sát bổ sung 2026-11-30 — sửa lỗi đơ màn hình & xem chi tiết Chat AI
+
+Đã sửa tại commit `504e8cb` (`IMPLEMENTED`): `ChatbotWidget` tự đóng khi chuyển route và khi bấm nút `Xem` (nhả `useDialogFocus`); `InlineMarkdown`/`FormattedChatMessage` thay regex ReDoS khi stream link chưa đóng ngoặc bằng bộ quét cân bằng tuyến tính $O(N)$ dùng chung; `getPlaceById` và `generateStaticParams` hợp nhất `canonical_id` từ `places.canonical.json` sau bước merge DB (giải quyết tra cứu `chua-xa-ton` mà không thay đổi trạng thái xác minh canonical). Kiểm chứng cục bộ: `52/52` tests pass trên 5 suites liên quan, `tsc --noEmit` `0` errors, `eslint` 5 file source `0` errors (`20` pre-existing warnings). Chưa chạy `npm run build` hay kiểm chứng trình duyệt/production Vercel sau push; readiness tổng thể và các gate còn lại giữ nguyên trạng thái chưa nâng claim.
+
 ## Quan sát bổ sung 2026-10-23 — lượt UI hợp nhất
 
 Catalog card/filter/feedback và inline markdown đã hội tụ; retry/empty, metadata ảnh/review/amenity, culture missing rating và nhãn lịch tham khảo có sửa local. 46 tests (11 mới), TypeScript/build 181/181 pass, lint 0 errors/44 warnings. **Readiness vẫn chưa nghiệm thu; canonical 1 verified.** G2/source approval và browser acceptance được gom trong [một hồ sơ evidence](UI_UX_CONSOLIDATED_CLOSEOUT_2026_10_23.md); không có browser/staging/live-source proof mới, không thay data/schema/quyền/AI routing hoặc quyết định owner.
